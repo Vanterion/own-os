@@ -35,9 +35,11 @@ Items are not considered complete until implemented and verified.
 - [ ] TF card storage driver
 
 ## Phase 4 — User interface
-- [ ] Connect display driver and boot screen to system startup
-- [ ] Home screen
-- [ ] Navigation and quick settings
+- [x] Screen lifecycle interface
+- [x] Screen manager with screen switching and render/update forwarding
+- [x] Static home-screen layout
+- [ ] Connect display driver and screen manager to system startup
+- [ ] Interactive navigation and quick settings
 - [ ] Settings interface
 
 ## Phase 5 — Applications

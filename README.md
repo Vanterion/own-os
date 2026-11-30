@@ -13,6 +13,7 @@ VANTERION OS is being built for a 2.8-inch ESP32 touch-display board. The initia
 - [x] Repository foundation and project documentation
 - [x] MIT License
 - [x] Initial Arduino sketch and system-manager skeleton
+- [x] Basic boot, storage and fixed-size event services
 - [ ] Verify the exact development board and hardware revision
 - [ ] Add and test display and touch drivers
 - [ ] Build the first graphical interface
@@ -31,9 +32,9 @@ VANTERION OS is being built for a 2.8-inch ESP32 touch-display board. The initia
 
 | Feature | Status |
 |---|---|
-| Startup and system lifecycle | Initial skeleton |
-| Runtime and memory diagnostics | Planned |
-| Persistent settings | Planned |
+| Startup and system lifecycle | Basic boot manager added |
+| Runtime and memory diagnostics | Basic Serial diagnostics |
+| Persistent settings | Preferences wrapper added |
 | Display and touch support | Waiting for board verification |
 | Boot, lock and home screens | Planned |
 | App manager | Planned |

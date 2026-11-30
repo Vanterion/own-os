@@ -16,11 +16,11 @@ Items are not considered complete until implemented and verified.
 - [ ] Confirm Arduino-ESP32 core and library versions
 
 ## Phase 2 — Core system
-- [ ] Boot manager
+- [x] Basic boot manager (startup logging only)
 - [x] Add initial system-manager skeleton (Serial diagnostics only; hardware testing pending)
 - [ ] Expand memory and runtime monitor
-- [ ] Persistent storage manager
-- [ ] Event manager
+- [x] Preferences-backed storage manager (basic bool/uint accessors)
+- [x] Fixed-size event queue (8 entries; main-loop use only)
 
 ## Phase 3 — Hardware layer
 - [ ] Display driver

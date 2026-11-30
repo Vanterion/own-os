@@ -16,24 +16,26 @@ Items are not considered complete until implemented and verified.
 - [ ] Confirm Arduino-ESP32 core and library versions
 
 ## Phase 2 — System core
-- [x] Basic boot manager
-- [x] System lifecycle states
+- [x] Basic boot manager and lifecycle states
 - [x] Degraded startup and storage error reporting
-- [x] Runtime information (uptime, heap, CPU frequency/core count)
+- [x] Runtime information and diagnostics
 - [x] Preferences storage (bool, uint32, String)
 - [x] Fixed-size event queue (8 entries; main-loop use only)
 - [ ] Compile core against ESP32 Arduino core
-- [ ] Test persistent storage and runtime diagnostics on board
+- [ ] Test persistent storage and diagnostics on board
 - [ ] Add event identifiers and dispatch handlers
 
-## Phase 3 — Hardware layer
-- [ ] ILI9341 display abstraction and driver
-- [ ] Touch controller identification and driver
+## Phase 3 — Display and hardware layer
+- [x] Hardware-independent display driver interface
+- [x] Display manager API and status handling
+- [x] Basic boot-screen renderer
+- [ ] Implement and test concrete ILI9341 driver
+- [ ] Confirm touch controller and implement touch driver
 - [ ] Input abstraction
 - [ ] TF card storage driver
 
 ## Phase 4 — User interface
-- [ ] Boot screen
+- [ ] Connect display driver and boot screen to system startup
 - [ ] Home screen
 - [ ] Navigation and quick settings
 - [ ] Settings interface

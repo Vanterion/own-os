@@ -3,55 +3,45 @@
 ## System layers
 
 1. **System core** — startup, lifecycle state, events, storage and runtime information.
-2. **Hardware abstraction** — display, touch, SD and connectivity services, selected for the verified board revision.
-3. **User interface** — display rendering, navigation and screen state.
+2. **Hardware abstraction** — board-specific display and future touch/SD/connectivity services.
+3. **User interface** — screen lifecycle, rendering and navigation.
 4. **Applications** — small modules managed by the system.
 
-The system core and UI must not depend on specific TFT/touch GPIO assignments. Hardware drivers are separate modules.
+## Current modules
 
-## Current core modules
-
-- `BootManager`: records startup time and reports basic boot readiness.
-- `SystemManager`: owns startup/update lifecycle, state, error status, event processing and runtime diagnostics.
-- `SystemState`: `Starting`, `Ready`, `Degraded`, `Error`, `Stopped`.
-- `SystemInfo`: system name/version/platform, uptime, free/minimum heap, CPU frequency and core count.
+- `SystemManager`: startup/update lifecycle, state, event processing and diagnostics.
+- `StorageManager`: ESP32 Preferences namespace `vanterion`.
 - `EventManager`: fixed-size queue with eight slots; main-loop use only.
-- `StorageManager`: ESP32 Preferences namespace `vanterion`; bool, uint32 and String accessors.
-- `DisplayDriver`: hardware-driver interface for initialization, rotation, dimensions, fill and text drawing.
-- `DisplayManager`: attaches a driver and exposes a small status-checked display API.
-- `Screen`: common UI screen lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
-- `ScreenManager`: switches between screens and forwards update/render calls. It stores non-owning pointers; the application must keep each screen object alive while it is active.
-- `BootScreen`: minimal VANTERION OS title/version screen.
-- `HomeScreen`: static first home layout; it is not yet interactive.
+- `DisplayDriver`: hardware-driver interface.
+- `ILI9341Driver`: concrete onboard TFT driver for the common ESP32-2432S028 CYD mapping.
+- `DisplayManager`: driver attachment, initialization, status and guarded drawing.
+- `Screen`: UI lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
+- `ScreenManager`: switches screens and forwards update/render calls; screen objects remain owned by the application.
+- `BootScreen` and `HomeScreen`: startup and static home renderers.
 
-## Display and screen flow
+## Startup flow
 
-1. A board-specific class implements `DisplayDriver`.
-2. The application attaches that driver to `DisplayManager`.
-3. `DisplayManager::begin(rotation)` initializes the driver and sets orientation.
-4. The application constructs screen objects whose lifetime covers their use.
-5. `ScreenManager::setScreen(screen)` calls the previous screen's `onExit`, then the new screen's `onEnter` and first render.
-6. The main loop calls `ScreenManager::update()`; call `render()` when a redraw is needed.
+1. Start Serial at 115200 baud.
+2. Initialize system core and Preferences storage.
+3. Attach and initialize the onboard ILI9341 display driver.
+4. Enable the built-in backlight.
+5. Render the Boot screen.
+6. After approximately 1.8 seconds, switch to Home.
+7. Continue system and screen updates in the main loop.
 
-The interface does not select pins or initialize SPI itself. A concrete ILI9341 driver must be added only after the exact board wiring is verified. The screen manager and screens are not yet connected to the sketch.
+The current display driver uses the board's internal PCB connections. No external wiring is required. The driver targets the ILI9341 controller specified by the user's product listing.
 
-## Startup behavior
+## Hardware assumptions
 
-1. Arduino starts Serial at 115200 baud.
-2. System manager prints the VANTERION OS banner and development version.
-3. Boot manager marks basic startup complete.
-4. Storage manager opens Preferences.
-5. If storage opens, system state becomes `Ready`; if not, it becomes `Degraded`.
-6. Runtime information is printed immediately and every five seconds.
+- Board family: ESP32-2432S028 (CYD), previously identified by the user.
+- TFT: ILI9341 according to the supplied listing.
+- Display SPI: HSPI, SCK 14, MISO 12, MOSI 13, CS 15, DC 2.
+- Backlight: GPIO21.
+- TFT reset: tied to board EN; driver passes -1 for a separate reset pin.
+- Common XPT2046 touch mapping is documented in HARDWARE.md but not yet used.
 
-## Hardware and memory constraints
-
-- ILI9341 TFT controller is identified from the user's product specification.
-- Exact board revision, touch controller and GPIO mapping remain unverified.
-- Do not infer touch controller or GPIO pins from ILI9341.
-- Keep LVGL draw buffers small if LVGL is introduced; measure actual heap usage.
-- The event queue is fixed-size to avoid dynamic allocation.
+ESP32-2432S028 boards may have display-controller variants. If the physical panel does not match ILI9341, the driver must be adjusted to the actual board revision.
 
 ## Validation status
 
-The display abstraction, screen lifecycle and static screen renderers are committed but have not been compiled or tested on hardware. No concrete ILI9341 driver is connected. Do not label the display as operational.
+The concrete driver and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.

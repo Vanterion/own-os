@@ -1,62 +1,55 @@
 # VANTERION OS
 
-A lightweight, modular operating-system-style interface for ESP32 devices.
+A lightweight, modular operating-system-style firmware for ESP32 devices.
 
 **Repository:** `Vanterion/own-os`  
-**Device/system name:** **VANTERION OS**  
+**System name:** **VANTERION OS**  
+**Version:** `0.1.0-dev`  
 **Status:** Early development
 
-VANTERION OS is being built for a 2.8-inch ESP32 touch-display board. The initial interface target is landscape (320×240). This project is not Android or desktop Linux; it is an embedded application framework running on ESP32 firmware.
+VANTERION OS targets an ESP32 board with a 2.8-inch ILI9341 TFT touch display. The planned UI orientation is landscape (320×240). This is an embedded firmware project, not Android or desktop Linux.
 
 ## Current progress
 
-- [x] Repository foundation and project documentation
-- [x] MIT License
-- [x] Initial Arduino sketch and system-manager skeleton
-- [x] Basic boot, storage and fixed-size event services
-- [ ] Verify the exact development board and hardware revision
-- [ ] Add and test display and touch drivers
-- [ ] Build the first graphical interface
+- [x] Repository foundation and MIT License
+- [x] Arduino entry point
+- [x] Boot manager
+- [x] System lifecycle states and basic error reporting
+- [x] Runtime information structure (uptime, heap, CPU frequency and core count)
+- [x] Fixed-size event queue (8 events)
+- [x] Preferences storage for bool, uint32 and String values
+- [ ] Compile and verify core on the physical target
+- [ ] Verify board GPIO and touch controller
+- [ ] Add ILI9341 display driver and UI
 
-> **Testing note:** The initial code is a foundation only. It has not yet been confirmed on the physical target board. Hardware-specific features will not be marked complete until tested.
+> **Testing status:** The code changes are committed, but have not yet been compiled or tested on the physical board. Do not treat hardware support as verified.
 
-## Goals
+## Core design
 
-- Keep RAM and flash usage low.
-- Use a modular core that is separate from hardware drivers.
-- Provide a touch-friendly landscape interface.
-- Make system services and small apps easy to add.
-- Keep builds reproducible and document tested hardware.
-
-## Planned features
-
-| Feature | Status |
-|---|---|
-| Startup and system lifecycle | Basic boot manager added |
-| Runtime and memory diagnostics | Basic Serial diagnostics |
-| Persistent settings | Preferences wrapper added |
-| Display and touch support | Waiting for board verification |
-| Boot, lock and home screens | Planned |
-| App manager | Planned |
-| Built-in utilities | Planned |
+- Keep the system core independent from board-specific GPIO.
+- Avoid large dynamic allocations and unnecessary background tasks.
+- Keep hardware services modular.
+- Report degraded startup if persistent storage cannot initialize.
+- Keep the event queue for main-loop use; it is not thread-safe across FreeRTOS tasks.
 
 ## Hardware target
 
-- ESP32-based 2.8-inch touch display board
-- Display resolution: 240×320
-- Intended UI orientation: landscape, 320×240
+- ESP32 dual-core board (seller-stated)
+- 2.8-inch TFT, ILI9341 controller
+- 320×240 pixel matrix; orientation can be configured
+- Touch controller, exact board revision and GPIO map still unverified
 
-The exact ESP32 variant, TFT controller, touch controller, flash/PSRAM configuration and pin mapping are not yet verified. See [Hardware Notes](docs/HARDWARE.md) before selecting drivers.
+See [Hardware Notes](docs/HARDWARE.md).
 
 ## Getting started
 
-1. Install **Arduino IDE**.
-2. Install the **ESP32 board package** using Espressif's Arduino core.
-3. Open `VANTERION_OS.ino`.
-4. Select the correct ESP32 board profile only after identifying your board.
-5. Build and upload when the board profile is confirmed.
+1. Install Arduino IDE and Espressif's Arduino-ESP32 core.
+2. Open `VANTERION_OS.ino`.
+3. Select the correct ESP32 board profile once the exact board model is confirmed.
+4. Build and upload.
+5. Open Serial Monitor at **115200 baud**.
 
-The current sketch starts the core services, initializes ESP32 Preferences storage, and reports runtime information over Serial. Display and touch initialization are not included yet.
+The current firmware initializes the core and Preferences storage, then prints system state and memory/CPU diagnostics. It does not initialize TFT, touch, Wi-Fi or Bluetooth yet.
 
 ## Repository structure
 
@@ -65,27 +58,22 @@ own-os/
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── HARDWARE.md
+│   ├── PROJECT_CONTEXT.md
 │   └── ROADMAP.md
 ├── src/
 │   └── system/
 │       ├── boot_manager.cpp / .h
 │       ├── event_manager.cpp / .h
 │       ├── storage_manager.cpp / .h
-│       └── system_manager.cpp / .h
+│       ├── system_info.h
+│       ├── system_manager.cpp / .h
+│       └── system_state.h
 ├── VANTERION_OS.ino
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-## Development principles
-
-- Measure memory instead of guessing.
-- Avoid unnecessary background tasks and large dynamic allocations.
-- Keep hardware-specific code out of the system core.
-- Do not assume pin mappings from a visually similar board.
-- Mark features as tested only after compiling and checking them on hardware.
-
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+MIT — see [LICENSE](LICENSE).

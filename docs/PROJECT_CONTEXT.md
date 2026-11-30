@@ -1,62 +1,32 @@
 # VANTERION OS — Chat Handoff Context
 
-Use this file to resume work in a new ChatGPT conversation. Read this file and the linked project docs before making changes.
+Read this file and the current repository before continuing project work.
 
-## Project identity
+## Identity and workflow
 
-- GitHub repository: https://github.com/Vanterion/own-os
-- Default branch: `main`
-- Repository slug: `own-os`
-- Product/system name shown to users: **VANTERION OS**
+- Repository: https://github.com/Vanterion/own-os
+- Branch: `main`
+- Product/system name: **VANTERION OS** (repository slug `own-os` is not the product name)
 - License: MIT
-- Target: ESP32 Wi-Fi/Bluetooth board with 2.8-inch ILI9341 TFT touch display
-- Intended UI orientation: landscape, 320×240
 - Development environment: Arduino IDE on Windows
-
-## User preferences and working rules
-
-- Explain in simple, direct Thai.
-- Make real changes in the GitHub repository when asked to continue development.
-- Avoid repeating information and avoid unnecessary hardware purchases.
-- Preserve the system name **VANTERION OS**; do not call the product OWN OS. `own-os` is only the repository name.
-- Do not guess board pinouts, touch controllers, or board revisions.
-- Never claim code compiles or works on hardware unless it has actually been tested.
-- Keep the firmware lightweight and modular.
+- User prefers simple, direct Thai and actual repository updates.
+- Keep firmware lightweight and modular. Do not guess pinouts or claim unverified tests.
 
 ## Hardware facts
 
-From the user's supplied Shopee listing and detailed specification:
+From the user's supplied Shopee listing and specifications:
 - Product link: https://th.shp.ee/3TP5GY4y
-- ESP32 dual-core 32-bit, up to 240 MHz (seller-stated)
-- Internal SRAM: 520 KB (seller-stated)
-- 2.8-inch TFT, ILI9341 controller
-- Resolution listed as 320×240; the earlier product title said 240×320, likely orientation wording for the same pixel matrix.
-- 65K / 16-bit RGB color
-- Wi-Fi 802.11 b/g/n; Bluetooth 4.2 BR/EDR and BLE (seller-stated)
-- PCB onboard antenna, stated 2 dBi
-- TF card slot mentioned
-- Seller lists 5 V operating voltage and 115 mA display current; scope of these electrical figures is not confirmed.
-- Seller mentions UART, SPI, SDIO, I2C, IR, ADC, DAC and PWM; "I/O:22" is a seller-stated count, not a verified GPIO map.
-- Default serial speed stated as 115200 bps.
+- ESP32 dual-core 32-bit, up to 240 MHz, 520 KB internal SRAM (seller-stated)
+- 2.8-inch TFT with ILI9341 controller
+- 320×240 pixel matrix; earlier 240×320 refers to alternate orientation wording
+- Wi-Fi 802.11 b/g/n and Bluetooth 4.2 BR/EDR + BLE (seller-stated)
+- TF card slot, onboard PCB antenna (seller-stated)
+- Touch controller, exact board revision, GPIO map, flash and PSRAM remain unverified
 
-## Hardware still unverified
+Do not connect 5 V signals directly to ESP32 GPIO. Treat GPIO as 3.3 V logic unless authoritative board documentation confirms otherwise.
 
-- Exact ESP32 chip/module and board revision
-- Touch controller model and interface
-- TFT SPI/control/backlight pin mapping
-- Touch pin mapping and interrupt behavior
-- TF/SD pin mapping and SPI bus sharing
-- Flash and PSRAM capacity
-- Whether 5 V / 115 mA refer to the whole board or display only
-- Which of the claimed 22 I/O pins are actually exposed and usable
+## Current repository structure
 
-Important electrical caution: do not connect 5 V signals directly to ESP32 GPIO. Treat ESP32 GPIO as 3.3 V logic unless exact board documentation proves otherwise.
-
-The ILI9341 controller is sufficiently identified to plan an ILI9341-compatible display driver, but do not assume the touch controller or pinout from it. Request clear front/back PCB photos or the board pinout before wiring or enabling touch.
-
-## Repository state
-
-Current files:
 ```text
 own-os/
 ├── docs/
@@ -66,49 +36,52 @@ own-os/
 │   └── ROADMAP.md
 ├── src/
 │   └── system/
-│       ├── boot_manager.cpp
-│       ├── boot_manager.h
-│       ├── event_manager.cpp
-│       ├── event_manager.h
-│       ├── storage_manager.cpp
-│       ├── storage_manager.h
-│       ├── system_manager.cpp
-│       └── system_manager.h
+│       ├── boot_manager.cpp / .h
+│       ├── event_manager.cpp / .h
+│       ├── storage_manager.cpp / .h
+│       ├── system_info.h
+│       ├── system_manager.cpp / .h
+│       └── system_state.h
 ├── VANTERION_OS.ino
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-## Implemented foundation
+## Implemented core (committed, not yet compiled/tested)
 
-- `VANTERION_OS.ino`: Arduino `setup()` and `loop()` entry point.
-- `BootManager`: basic startup logging and ready flag.
-- `StorageManager`: ESP32 Preferences wrapper using namespace `vanterion`, currently bool and uint32 accessors.
-- `EventManager`: fixed-size queue with 8 slots. Designed for main-loop use; not thread-safe across FreeRTOS tasks.
-- `SystemManager`: initializes boot and storage services, processes queued events, and prints uptime/free heap/minimum free heap over Serial.
-- Serial diagnostics are emitted every 5 seconds.
+- `BootManager`: basic startup readiness and startup timestamp.
+- `SystemState`: Starting, Ready, Degraded, Error, Stopped.
+- `SystemError`: None and StorageUnavailable.
+- `SystemInfo`: name/version/platform, uptime, free/minimum heap, CPU frequency and core count.
+- `SystemManager`: initializes boot and storage, handles state, processes events and prints diagnostics every 5 seconds.
+- `StorageManager`: Preferences namespace `vanterion`; bool, uint32 and String read/write helpers. Writes are read back for verification.
+- `EventManager`: fixed 8-event queue, designed for main-loop use only, not thread-safe across FreeRTOS tasks.
+- `VANTERION_OS.ino`: Serial 115200, initializes SystemManager, calls update in loop with a 1 ms yield delay.
 
-## Important limitations
+## Startup behavior
 
-- No TFT initialization or graphics UI yet.
-- No touch input yet.
-- No verified board pin map or touch controller.
-- Firmware has not been compiled and tested on the physical target board.
-- Treat current code as an initial scaffold, not a finished operating system.
+If Preferences initializes, system state is Ready. If storage initialization fails, state becomes Degraded and the system still runs non-storage portions. `SystemManager::begin()` returns true only for Ready.
 
-## Next development priorities
+## Not implemented / not verified
 
-1. Obtain/verify board pinout and touch controller.
-2. Confirm exact ESP32 module, flash and PSRAM.
-3. Add an ILI9341 display abstraction/driver using verified pin assignments.
-4. Add touch input abstraction after identifying the touch controller.
-5. Build boot screen and home screen.
-6. Update README, ROADMAP, ARCHITECTURE, HARDWARE, and this handoff file whenever project state changes.
+- No TFT initialization or graphical UI.
+- No touch input.
+- No Wi-Fi/Bluetooth manager.
+- No TF/SD manager.
+- GPIO and touch controller unknown.
+- No compile or physical-board test has been performed. Code is a development scaffold, not production-ready.
 
-## Instructions for the next ChatGPT session
+## Next steps
 
-Start by reading this file from the repository:
+1. Compile the current core with a suitable ESP32 Arduino board profile.
+2. Fix compile issues based on actual compiler output.
+3. Test Preferences and Serial diagnostics on the board.
+4. Identify touch controller and exact pin map.
+5. Add ILI9341 display module and UI after confirming board wiring.
+6. Update this file and related docs after every meaningful project change.
+
+## Resume instructions
+
+Read the latest repository state and this handoff file before editing:
 https://github.com/Vanterion/own-os/blob/main/docs/PROJECT_CONTEXT.md
-
-Then inspect the current repository files and recent commits before editing. Continue from the actual GitHub state; do not assume this handoff file is more current than the repository.

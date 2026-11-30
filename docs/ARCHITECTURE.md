@@ -2,7 +2,7 @@
 
 ## Current foundation
 
-The first firmware commit intentionally contains only a small system entry point and a system manager.
+The initial firmware foundation contains a small Arduino entry point and a set of focused system services.
 
 - `VANTERION_OS.ino`: Arduino entry point; delegates startup and loop work.
 - `src/system/system_manager.h/.cpp`: owns the basic system lifecycle and periodic runtime diagnostics.

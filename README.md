@@ -1,68 +1,88 @@
 # VANTERION OS
 
-An experimental lightweight operating-system-style interface for ESP32 devices.
+A lightweight, modular operating-system-style interface for ESP32 devices.
 
-> Repository: `own-os` · System name: **VANTERION OS**
+**Repository:** `Vanterion/own-os`  
+**Device/system name:** **VANTERION OS**  
+**Status:** Early development
 
-## Project status
+VANTERION OS is being built for a 2.8-inch ESP32 touch-display board. The initial interface target is landscape (320×240). This project is not Android or desktop Linux; it is an embedded application framework running on ESP32 firmware.
 
-**Early development — repository foundation.** Hardware-specific display and touch drivers are not finalized. Features will be marked as tested only after compilation and verification on the target board.
+## Current progress
+
+- [x] Repository foundation and project documentation
+- [x] MIT License
+- [x] Initial Arduino sketch and system-manager skeleton
+- [ ] Verify the exact development board and hardware revision
+- [ ] Add and test display and touch drivers
+- [ ] Build the first graphical interface
+
+> **Testing note:** The initial code is a foundation only. It has not yet been confirmed on the physical target board. Hardware-specific features will not be marked complete until tested.
 
 ## Goals
 
-- Lightweight interface for ESP32 memory constraints
-- Modular system core and hardware drivers
-- Touch-friendly landscape interface targeting 320×240
-- Simple app lifecycle and system navigation
-- Clear documentation and reproducible builds
+- Keep RAM and flash usage low.
+- Use a modular core that is separate from hardware drivers.
+- Provide a touch-friendly landscape interface.
+- Make system services and small apps easy to add.
+- Keep builds reproducible and document tested hardware.
 
-## Planned components
+## Planned features
 
-| Component | Purpose | Status |
-|---|---|---|
-| Core system | Startup and system lifecycle | Planned |
-| Memory monitor | Heap and runtime diagnostics | Planned |
-| Storage manager | Persistent settings | Planned |
-| Event manager | System input and events | Planned |
-| Display driver | TFT initialization and drawing | Awaiting hardware verification |
-| Touch driver | Touch input | Awaiting hardware verification |
-| User interface | Boot, lock and home screens | Planned |
-| App manager | Launch and switch apps | Planned |
+| Feature | Status |
+|---|---|
+| Startup and system lifecycle | Initial skeleton |
+| Runtime and memory diagnostics | Planned |
+| Persistent settings | Planned |
+| Display and touch support | Waiting for board verification |
+| Boot, lock and home screens | Planned |
+| App manager | Planned |
+| Built-in utilities | Planned |
 
-## Initial hardware target
+## Hardware target
 
-ESP32-based 2.8-inch 240×320 touch display board, intended to run in landscape orientation (320×240).
+- ESP32-based 2.8-inch touch display board
+- Display resolution: 240×320
+- Intended UI orientation: landscape, 320×240
 
-The exact board revision, TFT controller, touch controller and pin mapping must be verified before selecting a hardware profile.
+The exact ESP32 variant, TFT controller, touch controller, flash/PSRAM configuration and pin mapping are not yet verified. See [Hardware Notes](docs/HARDWARE.md) before selecting drivers.
 
-## Development environment
+## Getting started
 
-The project is intended for the Arduino ESP32 ecosystem. Exact board package and library versions will be documented after hardware verification.
+1. Install **Arduino IDE**.
+2. Install the **ESP32 board package** using Espressif's Arduino core.
+3. Open `VANTERION_OS.ino`.
+4. Select the correct ESP32 board profile only after identifying your board.
+5. Build and upload when the board profile is confirmed.
 
-## Repository layout
+The current sketch only starts the system skeleton and reports basic runtime information over Serial. It does not initialize the display or touch panel yet.
+
+## Repository structure
 
 ```text
 own-os/
 ├── docs/
+│   ├── ARCHITECTURE.md
 │   ├── HARDWARE.md
 │   └── ROADMAP.md
 ├── src/
-│   ├── system/
-│   ├── drivers/
-│   ├── ui/
-│   └── apps/
+│   └── system/
+│       ├── system_manager.cpp
+│       └── system_manager.h
+├── VANTERION_OS.ino
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
 ## Development principles
 
-- Keep memory use predictable.
-- Avoid unnecessary background tasks and dynamic allocations.
-- Separate hardware-specific code from the system core.
-- Prefer small, reviewable changes.
-- Never claim a feature works until it has been tested.
+- Measure memory instead of guessing.
+- Avoid unnecessary background tasks and large dynamic allocations.
+- Keep hardware-specific code out of the system core.
+- Do not assume pin mappings from a visually similar board.
+- Mark features as tested only after compiling and checking them on hardware.
 
 ## License
 
-No license has been selected yet. All rights remain with the repository owner unless a license is added.
+This project is licensed under the [MIT License](LICENSE).

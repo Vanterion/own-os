@@ -7,7 +7,10 @@ constexpr uint16_t kMuted = 0x7BEF;
 constexpr uint16_t kAccent = 0x07FF;
 }
 
-void BootScreen::draw(DisplayManager& display, const char* version) {
+BootScreen::BootScreen(const char* version)
+    : version_(version != nullptr ? version : "0.1.0-dev") {}
+
+void BootScreen::onDraw(DisplayManager& display) {
   if (!display.isReady()) {
     return;
   }
@@ -18,5 +21,5 @@ void BootScreen::draw(DisplayManager& display, const char* version) {
   display.clear(kBlack);
   display.drawText(centerX - 66, centerY - 24, "VANTERION", kWhite, kBlack, 2);
   display.drawText(centerX - 42, centerY + 2, "OS", kAccent, kBlack, 2);
-  display.drawText(centerX - 48, centerY + 34, version ? version : "0.1.0-dev", kMuted, kBlack, 1);
+  display.drawText(centerX - 48, centerY + 34, version_, kMuted, kBlack, 1);
 }

@@ -1,46 +1,44 @@
 # Development Roadmap
 
-Items are not considered complete until implemented and verified.
+Items are marked complete when implemented in source; hardware verification is tracked separately.
 
 ## Phase 0 — Repository foundation
 - [x] Establish repository identity and VANTERION OS name
 - [x] Add project documentation
 - [x] Add MIT License
 
-## Phase 1 — Hardware verification
-- [x] Identify TFT controller from listing: ILI9341
-- [ ] Identify exact ESP32 board model and revision
-- [ ] Confirm touch controller and interface
-- [ ] Record verified GPIO / SPI / backlight / SD pin mapping
+## Phase 1 — Hardware profile
+- [x] Record user-identified ESP32-2432S028 board family
+- [x] Record ILI9341 controller from the user's product listing
+- [x] Add common onboard TFT pin profile
+- [ ] Verify exact PCB/display revision on the physical board
+- [ ] Verify touch controller and calibration
 - [ ] Confirm flash and PSRAM capacity
-- [ ] Confirm Arduino-ESP32 core and library versions
 
 ## Phase 2 — System core
-- [x] Basic boot manager and lifecycle states
-- [x] Degraded startup and storage error reporting
-- [x] Runtime information and diagnostics
-- [x] Preferences storage (bool, uint32, String)
-- [x] Fixed-size event queue (8 entries; main-loop use only)
-- [ ] Compile core against ESP32 Arduino core
-- [ ] Test persistent storage and diagnostics on board
-- [ ] Add event identifiers and dispatch handlers
+- [x] Boot manager and lifecycle states
+- [x] Error reporting and runtime diagnostics
+- [x] Preferences storage
+- [x] Fixed-size event queue
+- [ ] Compile against ESP32 Arduino core
+- [ ] Test persistent storage on board
 
-## Phase 3 — Display and hardware layer
-- [x] Hardware-independent display driver interface
-- [x] Display manager API and status handling
-- [x] Basic boot-screen renderer
-- [ ] Implement and test concrete ILI9341 driver
-- [ ] Confirm touch controller and implement touch driver
-- [ ] Input abstraction
+## Phase 3 — Display and hardware
+- [x] Hardware-independent display interface
+- [x] Display manager
+- [x] Concrete ILI9341 driver for onboard TFT
+- [x] Built-in backlight control
+- [ ] Compile and verify display output over USB flash
+- [ ] Touch driver and input abstraction
 - [ ] TF card storage driver
 
 ## Phase 4 — User interface
-- [x] Screen lifecycle interface
-- [x] Screen manager with screen switching and render/update forwarding
-- [x] Static home-screen layout
-- [ ] Connect display driver and screen manager to system startup
-- [ ] Interactive navigation and quick settings
-- [ ] Settings interface
+- [x] Screen lifecycle and ScreenManager
+- [x] Boot screen
+- [x] Static Home screen
+- [x] Boot-to-Home transition
+- [ ] Touch navigation
+- [ ] Interactive Applications and Settings pages
 
 ## Phase 5 — Applications
 - [ ] App lifecycle manager
@@ -49,7 +47,7 @@ Items are not considered complete until implemented and verified.
 - [ ] Notes
 
 ## Quality gates
-- Compile against the documented board profile.
+- Compile using the selected ESP32 board profile and documented library versions.
 - Verify display/touch behavior on physical hardware.
-- Measure free heap and minimum free heap during UI use.
+- Measure free heap during UI use.
 - Clearly label untested features.

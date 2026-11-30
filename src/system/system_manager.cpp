@@ -5,17 +5,39 @@ void SystemManager::begin() {
   Serial.println("================================");
   Serial.println("        VANTERION OS");
   Serial.println("================================");
-  Serial.println("[SYSTEM] Core starting...");
+
+  bootManager_.begin();
+  storageManager_.begin();
+
+  if (bootManager_.isReady()) {
+    Serial.println("[SYSTEM] Core ready.");
+  }
+
   printRuntimeStatus();
 }
 
 void SystemManager::update() {
-  const unsigned long now = millis();
+  processEvents();
 
-  // Print a lightweight status line every 5 seconds.
+  const unsigned long now = millis();
   if (now - lastStatusPrintMs_ >= 5000UL) {
     lastStatusPrintMs_ = now;
     printRuntimeStatus();
+  }
+}
+
+bool SystemManager::postEvent(uint8_t type, uint32_t value) {
+  const SystemEvent event = {type, value};
+  return eventManager_.post(event);
+}
+
+void SystemManager::processEvents() {
+  SystemEvent event;
+  while (eventManager_.poll(event)) {
+    Serial.print("[EVENT] Type: ");
+    Serial.print(event.type);
+    Serial.print(" | Value: ");
+    Serial.println(event.value);
   }
 }
 

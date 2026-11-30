@@ -1,9 +1,13 @@
 #pragma once
 
-#include <Arduino.h>
-#include "../display/display_manager.h"
+#include "screen.h"
 
-class BootScreen {
+class BootScreen : public Screen {
  public:
-  static void draw(DisplayManager& display, const char* version);
+  explicit BootScreen(const char* version = "0.1.0-dev");
+
+  void onDraw(DisplayManager& display) override;
+
+ private:
+  const char* version_;
 };

@@ -19,16 +19,21 @@ The system core and UI must not depend on specific TFT/touch GPIO assignments. H
 - `StorageManager`: ESP32 Preferences namespace `vanterion`; bool, uint32 and String accessors.
 - `DisplayDriver`: hardware-driver interface for initialization, rotation, dimensions, fill and text drawing.
 - `DisplayManager`: attaches a driver and exposes a small status-checked display API.
-- `BootScreen`: draws a minimal VANTERION OS title/version screen through DisplayManager.
+- `Screen`: common UI screen lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
+- `ScreenManager`: switches between screens and forwards update/render calls. It stores non-owning pointers; the application must keep each screen object alive while it is active.
+- `BootScreen`: minimal VANTERION OS title/version screen.
+- `HomeScreen`: static first home layout; it is not yet interactive.
 
-## Display flow
+## Display and screen flow
 
 1. A board-specific class implements `DisplayDriver`.
 2. The application attaches that driver to `DisplayManager`.
 3. `DisplayManager::begin(rotation)` initializes the driver and sets orientation.
-4. UI screens draw only when `DisplayManager::isReady()` is true.
+4. The application constructs screen objects whose lifetime covers their use.
+5. `ScreenManager::setScreen(screen)` calls the previous screen's `onExit`, then the new screen's `onEnter` and first render.
+6. The main loop calls `ScreenManager::update()`; call `render()` when a redraw is needed.
 
-The interface does not select pins or initialize SPI itself. A concrete ILI9341 driver must be added only after the exact board wiring is verified. The current boot-screen renderer is not yet connected to the sketch.
+The interface does not select pins or initialize SPI itself. A concrete ILI9341 driver must be added only after the exact board wiring is verified. The screen manager and screens are not yet connected to the sketch.
 
 ## Startup behavior
 
@@ -44,9 +49,9 @@ The interface does not select pins or initialize SPI itself. A concrete ILI9341 
 - ILI9341 TFT controller is identified from the user's product specification.
 - Exact board revision, touch controller and GPIO mapping remain unverified.
 - Do not infer touch controller or GPIO pins from ILI9341.
-- Keep LVGL buffers small if LVGL is introduced; measure actual heap usage.
+- Keep LVGL draw buffers small if LVGL is introduced; measure actual heap usage.
 - The event queue is fixed-size to avoid dynamic allocation.
 
 ## Validation status
 
-The display abstraction and boot-screen source files are committed but have not been compiled or tested on hardware. No concrete ILI9341 driver is connected. Do not label the display as operational.
+The display abstraction, screen lifecycle and static screen renderers are committed but have not been compiled or tested on hardware. No concrete ILI9341 driver is connected. Do not label the display as operational.

@@ -27,18 +27,20 @@ Use this file to resume work in a new ChatGPT conversation. Read this file and t
 
 Known target:
 - ESP32 Arduino Wi-Fi/Bluetooth 2.8-inch 240×320 TFT touch development board, based on the product title supplied by the user.
+- User supplied Shopee short link: https://th.shp.ee/3TP5GY4y
+- A search surfaced a Shopee listing with the same product title, but the short link could not be directly resolved and the accessible listing details do not verify the exact board revision or controllers.
 - Intended landscape UI: 320×240.
-- The listing title does not uniquely establish the board model or revision.
 
 Still unverified:
-- Exact product listing URL, board model and revision
+- Exact product page and selected variant
+- Board model and revision
 - ESP32 module variant
 - TFT controller
 - Touch controller
 - GPIO pin mapping
 - Flash and PSRAM configuration
 
-Do not add a display or touch driver until the exact board and controllers are confirmed.
+Do not add a display or touch driver until the exact board and controllers are confirmed. Ask for clear front/back PCB photos or a screenshot of the listing's specification/variant section if needed.
 
 ## Repository state
 

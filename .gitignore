@@ -1,0 +1,21 @@
+# Build outputs
+build/
+.pio/
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.a
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local configuration and secrets
+.env
+.env.*
+secrets.h

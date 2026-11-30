@@ -16,13 +16,15 @@ VANTERION OS targets an ESP32 board with a 2.8-inch ILI9341 TFT touch display. T
 - [x] System lifecycle states, error reporting and runtime information
 - [x] Fixed-size event queue (8 events)
 - [x] Preferences storage for bool, uint32 and String values
-- [x] Hardware-independent display driver interface
-- [x] Display manager API and basic boot-screen renderer
+- [x] Hardware-independent display driver interface and display manager
+- [x] Screen lifecycle interface and ScreenManager
+- [x] Boot screen and basic home-screen renderer
 - [ ] Implement concrete ILI9341 driver after confirming board pin mapping
+- [ ] Connect screen manager to the Arduino startup loop
 - [ ] Compile and verify on the physical target
 - [ ] Verify touch controller and GPIO mapping
 
-> **Testing status:** The new display layer is an abstraction only. No concrete TFT driver is connected, and the code has not yet been compiled or tested on the physical board.
+> **Testing status:** Display and UI code is currently hardware-independent source code. No concrete TFT driver is connected, and the firmware has not yet been compiled or tested on the physical board. The Home screen is a static layout, not an interactive app launcher.
 
 ## Architecture principles
 
@@ -31,6 +33,7 @@ VANTERION OS targets an ESP32 board with a 2.8-inch ILI9341 TFT touch display. T
 - Avoid large dynamic allocations and unnecessary background tasks.
 - Keep the event queue for main-loop use; it is not thread-safe across FreeRTOS tasks.
 - Keep Wi-Fi and Bluetooth disabled until a feature needs them.
+- Screen objects are owned by the application; ScreenManager stores non-owning pointers.
 
 ## Hardware target
 
@@ -49,7 +52,7 @@ See [Hardware Notes](docs/HARDWARE.md).
 4. Build and upload.
 5. Open Serial Monitor at **115200 baud**.
 
-The current sketch initializes the system core and Preferences storage, then prints system state and memory/CPU diagnostics. The display abstraction and boot screen are not yet wired to a physical driver.
+The current sketch initializes the system core and Preferences storage, then prints system state and memory/CPU diagnostics. The display/UI layer is not yet connected to a physical driver or the sketch.
 
 ## Repository structure
 
@@ -68,7 +71,10 @@ own-os/
 │   │   ├── system_manager.cpp / .h
 │   │   └── system_state.h
 │   └── ui/
-│       └── boot_screen.cpp / .h
+│       ├── boot_screen.cpp / .h
+│       ├── home_screen.cpp / .h
+│       ├── screen.h
+│       └── screen_manager.cpp / .h
 ├── VANTERION_OS.ino
 ├── .gitignore
 ├── LICENSE

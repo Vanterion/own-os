@@ -25,7 +25,7 @@ From the user's supplied Shopee listing and specifications:
 
 Do not connect 5 V signals directly to ESP32 GPIO. Treat GPIO as 3.3 V logic unless authoritative board documentation confirms otherwise.
 
-## Current repository structure
+## Repository structure
 
 ```text
 own-os/
@@ -35,51 +35,57 @@ own-os/
 │   ├── PROJECT_CONTEXT.md
 │   └── ROADMAP.md
 ├── src/
-│   └── system/
-│       ├── boot_manager.cpp / .h
-│       ├── event_manager.cpp / .h
-│       ├── storage_manager.cpp / .h
-│       ├── system_info.h
-│       ├── system_manager.cpp / .h
-│       └── system_state.h
+│   ├── display/
+│   │   ├── display_driver.h
+│   │   └── display_manager.cpp / .h
+│   ├── system/
+│   │   ├── boot_manager.cpp / .h
+│   │   ├── event_manager.cpp / .h
+│   │   ├── storage_manager.cpp / .h
+│   │   ├── system_info.h
+│   │   ├── system_manager.cpp / .h
+│   │   └── system_state.h
+│   └── ui/
+│       └── boot_screen.cpp / .h
 ├── VANTERION_OS.ino
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-## Implemented core (committed, not yet compiled/tested)
+## Implemented system core
 
-- `BootManager`: basic startup readiness and startup timestamp.
+- `BootManager`: startup readiness and timestamp.
 - `SystemState`: Starting, Ready, Degraded, Error, Stopped.
-- `SystemError`: None and StorageUnavailable.
-- `SystemInfo`: name/version/platform, uptime, free/minimum heap, CPU frequency and core count.
-- `SystemManager`: initializes boot and storage, handles state, processes events and prints diagnostics every 5 seconds.
-- `StorageManager`: Preferences namespace `vanterion`; bool, uint32 and String read/write helpers. Writes are read back for verification.
-- `EventManager`: fixed 8-event queue, designed for main-loop use only, not thread-safe across FreeRTOS tasks.
-- `VANTERION_OS.ino`: Serial 115200, initializes SystemManager, calls update in loop with a 1 ms yield delay.
+- `SystemManager`: boot/storage lifecycle, event processing and runtime diagnostics.
+- `SystemInfo`: name/version/platform, uptime, heap, CPU frequency/core count.
+- `StorageManager`: Preferences namespace `vanterion`; bool, uint32 and String helpers.
+- `EventManager`: fixed 8-event queue; main-loop use only.
 
-## Startup behavior
+## New display/UI foundation
 
-If Preferences initializes, system state is Ready. If storage initialization fails, state becomes Degraded and the system still runs non-storage portions. `SystemManager::begin()` returns true only for Ready.
+- `DisplayDriver`: hardware-independent interface for begin, rotation, dimensions, screen fill and text drawing.
+- `DisplayManager`: driver attachment, initialization, status, dimensions and guarded drawing calls.
+- `BootScreen`: minimal VANTERION OS title/version screen using the display manager.
+- This is an abstraction and renderer only. No concrete ILI9341 implementation is connected, and the boot screen is not yet called by the main sketch.
 
 ## Not implemented / not verified
 
-- No TFT initialization or graphical UI.
-- No touch input.
+- No concrete ILI9341 driver or physical display output.
+- No touch input; touch controller unknown.
 - No Wi-Fi/Bluetooth manager.
 - No TF/SD manager.
-- GPIO and touch controller unknown.
-- No compile or physical-board test has been performed. Code is a development scaffold, not production-ready.
+- GPIO, board revision, flash and PSRAM unknown.
+- No compile or physical-board test has been performed.
 
 ## Next steps
 
-1. Compile the current core with a suitable ESP32 Arduino board profile.
-2. Fix compile issues based on actual compiler output.
-3. Test Preferences and Serial diagnostics on the board.
-4. Identify touch controller and exact pin map.
-5. Add ILI9341 display module and UI after confirming board wiring.
-6. Update this file and related docs after every meaningful project change.
+1. Verify exact board and GPIO/SPI/backlight wiring.
+2. Add a concrete ILI9341 driver using the verified pin map.
+3. Connect DisplayManager and BootScreen to startup.
+4. Identify touch controller and add touch input.
+5. Compile and test on the actual board; fix issues from real compiler output.
+6. Update this file and related docs after meaningful changes.
 
 ## Resume instructions
 

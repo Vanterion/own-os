@@ -6,7 +6,7 @@ Items are not considered complete until implemented and verified.
 - [x] Establish repository identity: `own-os`; system name: `VANTERION OS`
 - [x] Add project overview and development principles
 - [x] Add hardware notes and roadmap
-- [ ] Choose and document a project license
+- [x] Choose and document the MIT License
 
 ## Phase 1 — Hardware verification
 - [ ] Identify exact ESP32 board model and revision
@@ -17,8 +17,8 @@ Items are not considered complete until implemented and verified.
 
 ## Phase 2 — Core system
 - [ ] Boot manager
-- [ ] System manager
-- [ ] Memory and runtime monitor
+- [x] Add initial system-manager skeleton (Serial diagnostics only; hardware testing pending)
+- [ ] Expand memory and runtime monitor
 - [ ] Persistent storage manager
 - [ ] Event manager
 

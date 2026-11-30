@@ -26,11 +26,12 @@ Use this file to resume work in a new ChatGPT conversation. Read this file and t
 ## Hardware facts and unknowns
 
 Known target:
-- ESP32-based 2.8-inch 240×320 touch display.
+- ESP32 Arduino Wi-Fi/Bluetooth 2.8-inch 240×320 TFT touch development board, based on the product title supplied by the user.
 - Intended landscape UI: 320×240.
+- The listing title does not uniquely establish the board model or revision.
 
 Still unverified:
-- Exact board model and revision
+- Exact product listing URL, board model and revision
 - ESP32 module variant
 - TFT controller
 - Touch controller

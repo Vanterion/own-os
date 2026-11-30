@@ -7,52 +7,58 @@ A lightweight, modular operating-system-style firmware for ESP32 devices.
 **Version:** `0.1.0-dev`  
 **Status:** Early development
 
-VANTERION OS targets an ESP32 board with a 2.8-inch ILI9341 TFT touch display. The planned UI orientation is landscape (320×240). This is embedded firmware, not Android or desktop Linux.
+VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8-inch TFT. This is embedded firmware, not Android or desktop Linux.
 
 ## Current progress
 
 - [x] Repository foundation and MIT License
-- [x] Arduino entry point and boot manager
-- [x] System lifecycle states, error reporting and runtime information
-- [x] Fixed-size event queue (8 events)
-- [x] Preferences storage for bool, uint32 and String values
-- [x] Hardware-independent display driver interface and display manager
-- [x] Screen lifecycle interface and ScreenManager
-- [x] Boot screen and basic home-screen renderer
-- [ ] Implement concrete ILI9341 driver after confirming board pin mapping
-- [ ] Connect screen manager to the Arduino startup loop
-- [ ] Compile and verify on the physical target
-- [ ] Verify touch controller and GPIO mapping
+- [x] System lifecycle, diagnostics, event queue and Preferences storage
+- [x] Hardware-independent display interface and display manager
+- [x] Screen lifecycle and screen manager
+- [x] Boot and basic Home screen renderers
+- [x] On-board ILI9341 driver for the common ESP32-2432S028 pin layout
+- [x] Startup integration: Boot screen followed by Home screen
+- [ ] Add and test touch input
+- [ ] Verify firmware build and display output on the physical board
+- [ ] Add interactive navigation and applications
 
-> **Testing status:** Display and UI code is currently hardware-independent source code. No concrete TFT driver is connected, and the firmware has not yet been compiled or tested on the physical board. The Home screen is a static layout, not an interactive app launcher.
+> **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch and navigation are not implemented yet.
+
+## Hardware
+
+- Board: ESP32-2432S028 (CYD)
+- Display target: ILI9341, 240×320 panel, landscape UI
+- On-board display connections are used internally; no external wiring is required.
+- Touch support is planned but not yet connected in software.
+
+See [Hardware Notes](docs/HARDWARE.md).
+
+## Arduino IDE setup
+
+Install the following libraries using **Tools → Manage Libraries**:
+
+1. Adafruit GFX Library
+2. Adafruit ILI9341
+
+Then:
+
+1. Install the Espressif ESP32 board package.
+2. Select the ESP32-WROOM-32-compatible board profile.
+3. Open `VANTERION_OS.ino`.
+4. Select the board's USB/serial port.
+5. Build and upload over USB.
+6. Open Serial Monitor at **115200 baud**.
+
+The firmware attempts to initialize the built-in display, shows the VANTERION OS boot screen, then switches to the static Home screen.
 
 ## Architecture principles
 
 - Keep system core and UI independent from board-specific GPIO.
 - Keep hardware drivers modular behind small interfaces.
 - Avoid large dynamic allocations and unnecessary background tasks.
-- Keep the event queue for main-loop use; it is not thread-safe across FreeRTOS tasks.
+- The event queue is for main-loop use only; it is not thread-safe across FreeRTOS tasks.
 - Keep Wi-Fi and Bluetooth disabled until a feature needs them.
 - Screen objects are owned by the application; ScreenManager stores non-owning pointers.
-
-## Hardware target
-
-- ESP32 dual-core board (seller-stated)
-- 2.8-inch TFT, ILI9341 controller
-- 320×240 pixel matrix; orientation can be configured
-- Touch controller, exact board revision and GPIO map still unverified
-
-See [Hardware Notes](docs/HARDWARE.md).
-
-## Getting started
-
-1. Install Arduino IDE and Espressif's Arduino-ESP32 core.
-2. Open `VANTERION_OS.ino`.
-3. Select the correct ESP32 board profile once the exact board model is confirmed.
-4. Build and upload.
-5. Open Serial Monitor at **115200 baud**.
-
-The current sketch initializes the system core and Preferences storage, then prints system state and memory/CPU diagnostics. The display/UI layer is not yet connected to a physical driver or the sketch.
 
 ## Repository structure
 
@@ -62,23 +68,16 @@ own-os/
 ├── src/
 │   ├── display/
 │   │   ├── display_driver.h
-│   │   └── display_manager.cpp / .h
+│   │   ├── display_manager.cpp / .h
+│   │   └── ili9341_driver.cpp / .h
 │   ├── system/
-│   │   ├── boot_manager.cpp / .h
-│   │   ├── event_manager.cpp / .h
-│   │   ├── storage_manager.cpp / .h
-│   │   ├── system_info.h
-│   │   ├── system_manager.cpp / .h
-│   │   └── system_state.h
 │   └── ui/
 │       ├── boot_screen.cpp / .h
 │       ├── home_screen.cpp / .h
 │       ├── screen.h
 │       └── screen_manager.cpp / .h
 ├── VANTERION_OS.ino
-├── .gitignore
-├── LICENSE
-└── README.md
+└── LICENSE
 ```
 
 ## License

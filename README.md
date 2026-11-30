@@ -56,7 +56,7 @@ The exact ESP32 variant, TFT controller, touch controller, flash/PSRAM configura
 4. Select the correct ESP32 board profile only after identifying your board.
 5. Build and upload when the board profile is confirmed.
 
-The current sketch only starts the system skeleton and reports basic runtime information over Serial. It does not initialize the display or touch panel yet.
+The current sketch starts the core services, initializes ESP32 Preferences storage, and reports runtime information over Serial. Display and touch initialization are not included yet.
 
 ## Repository structure
 
@@ -68,8 +68,10 @@ own-os/
 │   └── ROADMAP.md
 ├── src/
 │   └── system/
-│       ├── system_manager.cpp
-│       └── system_manager.h
+│       ├── boot_manager.cpp / .h
+│       ├── event_manager.cpp / .h
+│       ├── storage_manager.cpp / .h
+│       └── system_manager.cpp / .h
 ├── VANTERION_OS.ino
 ├── .gitignore
 ├── LICENSE

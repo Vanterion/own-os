@@ -21,3 +21,12 @@ The core must not assume a specific TFT/touch controller or GPIO mapping. Hardwa
 ## Current limitations
 
 The current sketch prints status to Serial only. It does not initialize a display, touch controller, Wi-Fi or Bluetooth. Physical-board compilation and testing are still pending.
+
+## Core services added
+
+- **BootManager:** prints startup progress and exposes a basic ready flag.
+- **StorageManager:** wraps the ESP32 Preferences API in the `vanterion` namespace. It currently supports boolean and unsigned 32-bit values.
+- **EventManager:** fixed-size queue with eight slots; intended for use from the main loop. It is not a thread-safe cross-task queue.
+- **SystemManager:** initializes the services, processes queued events and prints runtime diagnostics.
+
+These services are an initial foundation, not a complete operating system. Error recovery, schema/version migration, event types and hardware integration remain future work.

@@ -46,7 +46,10 @@ own-os/
 │   │   ├── system_manager.cpp / .h
 │   │   └── system_state.h
 │   └── ui/
-│       └── boot_screen.cpp / .h
+│       ├── boot_screen.cpp / .h
+│       ├── home_screen.cpp / .h
+│       ├── screen.h
+│       └── screen_manager.cpp / .h
 ├── VANTERION_OS.ino
 ├── .gitignore
 ├── LICENSE
@@ -58,16 +61,20 @@ own-os/
 - `BootManager`: startup readiness and timestamp.
 - `SystemState`: Starting, Ready, Degraded, Error, Stopped.
 - `SystemManager`: boot/storage lifecycle, event processing and runtime diagnostics.
-- `SystemInfo`: name/version/platform, uptime, heap, CPU frequency/core count.
+- `SystemInfo`: name/version/platform, uptime, heap, CPU frequency and core count.
 - `StorageManager`: Preferences namespace `vanterion`; bool, uint32 and String helpers.
 - `EventManager`: fixed 8-event queue; main-loop use only.
 
-## New display/UI foundation
+## Display and UI foundation
 
 - `DisplayDriver`: hardware-independent interface for begin, rotation, dimensions, screen fill and text drawing.
-- `DisplayManager`: driver attachment, initialization, status, dimensions and guarded drawing calls.
-- `BootScreen`: minimal VANTERION OS title/version screen using the display manager.
-- This is an abstraction and renderer only. No concrete ILI9341 implementation is connected, and the boot screen is not yet called by the main sketch.
+- `DisplayManager`: driver attachment, initialization, status, dimensions and guarded drawing.
+- `Screen`: common screen lifecycle methods: enter, update, draw and exit.
+- `ScreenManager`: switches screens and forwards update/render calls. It stores non-owning pointers, so screen objects must remain alive while in use.
+- `BootScreen`: minimal VANTERION OS title/version renderer.
+- `HomeScreen`: static home layout with system title and placeholder Applications/Settings labels.
+
+The screen lifecycle and renderers are hardware-independent. They are not yet connected to the main sketch.
 
 ## Not implemented / not verified
 
@@ -82,8 +89,8 @@ own-os/
 
 1. Verify exact board and GPIO/SPI/backlight wiring.
 2. Add a concrete ILI9341 driver using the verified pin map.
-3. Connect DisplayManager and BootScreen to startup.
-4. Identify touch controller and add touch input.
+3. Connect DisplayManager and ScreenManager to startup.
+4. Add touch input and interactive navigation after controller identification.
 5. Compile and test on the actual board; fix issues from real compiler output.
 6. Update this file and related docs after meaningful changes.
 

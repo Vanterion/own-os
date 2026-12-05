@@ -34,6 +34,7 @@ small{color:#9b9ba8}#status{white-space:pre-wrap}
   <div class="row"><strong>Volume</strong><strong id="volumeValue">70%</strong></div>
   <input id="volume" type="range" min="0" max="100" step="1" value="70">
   <p class="muted">Volume is applied in software to PCM audio before output to the onboard amplifier.</p>
+  <button id="testSound" type="button">Play test sound</button>
 </section>
 <section class="card"><strong>Firmware update</strong><p class="muted">Select a compiled ESP32 firmware .bin file. Keep the device powered during installation.</p>
 <form id="upload"><input name="firmware" type="file" accept=".bin" required><p><button type="submit">Upload &amp; Install</button></p></form><p id="result" class="muted"></p></section>
@@ -57,6 +58,11 @@ async function refresh(){
 document.querySelector('#audio').onclick=async()=>{
   const r=await fetch('/api/audio?enabled='+(audioEnabled?'0':'1'),{method:'POST'});
   if(r.ok)refresh();
+};
+document.querySelector('#testSound').onclick=async()=>{
+  const b=document.querySelector('#testSound');b.textContent='Playing…';
+  const r=await fetch('/api/audio/test',{method:'POST'});
+  b.textContent=r.ok?'Play test sound':await r.text();
 };
 document.querySelector('#volume').onchange=async e=>{
   const value=Number(e.target.value);
@@ -129,6 +135,7 @@ void WebConfigService::configureRoutes() {
   server_.on("/", HTTP_GET, [this]() { handleRoot(); });
   server_.on("/api/status", HTTP_GET, [this]() { handleStatus(); });
   server_.on("/api/audio", HTTP_POST, [this]() { handleAudioSetting(); });
+  server_.on("/api/audio/test", HTTP_POST, [this]() { handleAudioTest(); });
   server_.on("/update", HTTP_POST,
     [this]() { handleFirmwareUpload(); },
     [this]() { handleFirmwareUploadData(); });
@@ -194,6 +201,23 @@ void WebConfigService::handleAudioSetting() {
       (audio_.isEnabled() ? "true" : "false") + ",\"volume\":" +
       String(audio_.volume()) + "}";
   server_.send(200, "application/json", json);
+}
+
+void WebConfigService::handleAudioTest() {
+  if (!authenticate()) return;
+  if (!audio_.isReady()) {
+    server_.send(503, "text/plain", "Audio output is not ready");
+    return;
+  }
+  if (!audio_.isEnabled()) {
+    server_.send(409, "text/plain", "Turn sound on before testing");
+    return;
+  }
+  if (!audio_.playTestTone()) {
+    server_.send(500, "text/plain", "Unable to play test sound");
+    return;
+  }
+  server_.send(200, "text/plain", "Test sound played");
 }
 
 void WebConfigService::handleFirmwareUpload() {

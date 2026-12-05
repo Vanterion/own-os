@@ -8,6 +8,7 @@
 // Calibration defaults are starting values and must be checked on hardware.
 class XPT2046Driver : public TouchDriver {
  public:
+  XPT2046Driver();
   bool begin(uint16_t screenWidth, uint16_t screenHeight) override;
   TouchPoint read() override;
 

@@ -34,6 +34,17 @@ Read this file and the current repository before continuing project work.
 - `ILI9341Driver`: onboard display driver using ESP32 HSPI and the common ESP32-2432S028 pin profile.
 - `ILI9341Driver` controls the onboard backlight on GPIO21.
 
+### Input
+- `TouchDriver`: hardware-independent touch interface.
+- `XPT2046Driver`: onboard XPT2046 driver on a separate VSPI bus using common GPIO 25/39/32/33/36.
+- Main loop logs touch-down coordinates to Serial for calibration. Initial calibration bounds are approximate; no tap actions are connected yet.
+
+### Network and web configuration
+- `WebConfigService`: starts a password-protected local Wi-Fi AP with a Basic Auth web portal at `http://192.168.4.1`.
+- AP SSID is `VANTERION-SETUP-XXXXXX`; a random 20-character password is stored in Preferences and printed to Serial at boot.
+- Web portal provides status, stores audio enabled/disabled preference, and accepts `.bin` firmware uploads through ESP32 `Update`.
+- OTA requires an OTA-capable partition scheme and has not been tested. Audio setting is currently stored only; it is not yet connected to the 3 W speaker amplifier mute control.
+
 ### UI
 - `Screen`: enter/update/draw/exit lifecycle.
 - `ScreenManager`: screen switching and update/render forwarding; stores non-owning pointers.
@@ -55,16 +66,16 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 - No USB flash or physical display test yet.
 - Touch controller driver is implemented, but calibration is not physically verified.
 - Home screen is static; touch-down coordinates are logged but no touch navigation is connected.
-- Wi-Fi/Bluetooth, SD card and application manager are not implemented.
+- Wi-Fi AP web configuration and OTA upload source are implemented but not compiled or tested. Wi-Fi client configuration, Bluetooth, SD card and application manager are not implemented.
 - Exact PCB revision, flash and PSRAM remain unverified.
 
 ## Next steps
 
 1. User installs the two Adafruit libraries and flashes the firmware over USB.
-2. If compile fails, use the exact compiler output to fix it.
-3. If the screen works, implement touch input and navigation.
-4. If the screen stays blank or wrong, verify the panel controller/revision before changing pin definitions.
-5. Update this handoff and related docs after meaningful changes.
+2. Verify the selected partition scheme has OTA app slots; upload OTA only after initial USB flash.\n3. If compile fails, use the exact compiler output to fix it.
+4. If the screen works, calibrate touch and implement tap navigation.
+5. If the screen stays blank or wrong, verify the panel controller/revision before changing pin definitions.
+6. Update this handoff and related docs after meaningful changes.
 
 ## Resume instructions
 

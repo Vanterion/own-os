@@ -62,7 +62,8 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 
 ## Not implemented / not verified
 
-- No Arduino compile result yet.\n- AudioManager source is committed but not compiled or physically tested; no media source currently feeds PCM samples to it.
+- No Arduino compile result yet.
+- AudioManager source is committed but not compiled or physically tested; no media source currently feeds PCM samples to it.
 - No USB flash or physical display test yet.
 - Touch controller driver is implemented, but calibration is not physically verified.
 - Home screen is static; touch-down coordinates are logged but no touch navigation is connected.

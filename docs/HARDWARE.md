@@ -41,7 +41,7 @@ Install these libraries through Arduino IDE Library Manager:
 
 Select an ESP32 board profile matching ESP32-WROOM-32. The current code targets a 4 MB flash configuration where supported by the selected board profile; verify the exact board option before uploading.
 
-## Still unverified
+## Speaker and connectivity\n\n- The user already has a separate 3 W speaker; do not add a speaker purchase to the parts list.\n- The amplifier/control GPIO is not yet recorded. Firmware currently stores the audio enabled/disabled preference but does not claim to electrically mute the amplifier.\n- Web configuration uses the ESP32's built-in Wi-Fi in SoftAP mode; no additional Wi-Fi module is required.\n- OTA firmware upload requires a partition layout with OTA slots.\n\n## Still unverified
 
 - Exact PCB revision and display-controller batch beyond the user's listing.
 - Touch controller revision and calibration.

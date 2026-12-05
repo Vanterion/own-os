@@ -40,7 +40,7 @@ Items are marked complete when implemented in source; hardware verification is t
 - [ ] Touch navigation
 - [ ] Interactive Applications and Settings pages
 
-## Phase 5 — Applications
+## Phase 5 — Connectivity and device management\n- [x] Local Wi-Fi setup access point and password-protected web portal (source implemented)\n- [x] Device status endpoint\n- [x] Persist audio enabled/disabled preference\n- [x] Authenticated `.bin` firmware upload endpoint using ESP32 Update API\n- [ ] Confirm OTA partition table and test firmware update on hardware\n- [ ] Connect audio preference to the existing 3 W speaker amplifier control\n- [ ] Add Wi-Fi client/network configuration\n\n## Phase 6 — Applications
 - [ ] App lifecycle manager
 - [ ] Calculator
 - [ ] Clock and timer

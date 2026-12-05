@@ -18,8 +18,8 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [x] Boot and basic Home screen renderers
 - [x] On-board ILI9341 driver for the common ESP32-2432S028 pin layout
 - [x] Startup integration: Boot screen followed by Home screen
-- [ ] Add and test touch input
-- [ ] Verify firmware build and display output on the physical board
+- [x] Add authenticated local Web Configuration portal and OTA upload endpoint (source implemented; hardware test pending)\n- [x] Persist audio enabled/disabled preference (speaker amplifier control pin not yet integrated)\n- [ ] Add and test touch input
+- [ ] Verify firmware build, OTA partition layout, and display output on the physical board
 - [ ] Add interactive navigation and applications
 
 > **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch and navigation are not implemented yet.
@@ -51,7 +51,7 @@ Then:
 
 The firmware attempts to initialize the built-in display, shows the VANTERION OS boot screen, then switches to the static Home screen.
 
-## Architecture principles
+## Local Web Configuration and OTA\n\nThe firmware starts a password-protected Wi-Fi setup access point named `VANTERION-SETUP-XXXXXX`. The generated portal password is stored in Preferences and printed to Serial Monitor at 115200 baud. Connect a phone to that access point, then open `http://192.168.4.1`. The portal uses HTTP Basic Authentication (username `admin`, password equal to the portal password) and provides device status, an audio preference toggle, and `.bin` firmware upload.\n\n**Important:** Select an ESP32 partition scheme with OTA app slots before the first upload. OTA will fail if the selected partition table has no OTA slot or insufficient space. The current audio toggle only persists the enabled/disabled preference; the physical 3 W speaker amplifier mute/control pin has not yet been identified or connected in firmware.\n\n## Architecture principles
 
 - Keep system core and UI independent from board-specific GPIO.
 - Keep hardware drivers modular behind small interfaces.

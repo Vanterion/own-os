@@ -70,3 +70,10 @@ ESP32-2432S028 boards may have display-controller variants. If the physical pane
 ## Validation status
 
 The concrete display/touch/audio drivers and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.
+
+
+## Media Center (planned)
+
+The selected design uses both LittleFS and microSD. A common media storage interface will isolate filesystem details from HTTP handlers. The existing authenticated WebConfigService should own/register Media API routes so the device does not start a second HTTP server on port 80. The browser handles image decoding and video playback; ESP32 serves files in fixed-size chunks and supports HTTP Range requests for seeking. File listings are paginated, uploads are streamed, and only one media stream is allowed initially. SD mount failure must not block boot; do not auto-format filesystems. See [MEDIA_CENTER.md](MEDIA_CENTER.md) for endpoint contracts, path safety, resource limits, and staged implementation.
+
+This is a design plan only. LittleFS, SD, media APIs, Range streaming, uploads, and the web application are not implemented or tested.

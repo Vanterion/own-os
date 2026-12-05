@@ -100,27 +100,25 @@ Read the latest repository state and this file before continuing:
 https://github.com/Vanterion/own-os/blob/main/docs/PROJECT_CONTEXT.md
 
 
-## Media Center decision (2026-12-05)
+## Current Media Transfer decision (2026-12-05)
 
-User selected **both LittleFS and microSD** for the Media Center.
-- LittleFS: small local assets, metadata, thumbnail/cache files, and optional small images.
-- microSD: primary bulk photo/video storage.
-- NVS/Preferences remains for settings and credentials; it is not media storage.
-- Media Center web app will be served through the existing authenticated WebConfigService, reusing its WebServer rather than starting another server.
-- Planned API includes storage status, paginated listing, file reads, streamed upload, delete, and mkdir. Video playback is browser-side; ESP32 serves bounded chunks with HTTP Range support for seeking.
-- Initial constraints: one concurrent media stream, small fixed transfer buffer, paginated listings, streamed uploads, strict path validation, extension/MIME allowlist, no auto-format on mount failure.
-- Exact SD slot pins, flash partition sizes, and board revision must be verified before implementation.
-- Design specification: `docs/MEDIA_CENTER.md`.
-- **Not implemented or tested:** LittleFS, SD driver, Media API, Range streaming, upload/delete, and Media Center web UI. Existing repository still has Preferences/NVS only.
+The current direction supersedes the earlier LittleFS + microSD and Cloudflare R2 Media Center proposals. User wants a simple local upload flow: iPhone Personal Hotspot -> ESP32 web portal -> onboard microSD. No Cloudflare R2, Worker, remote gallery, or second ESP32 board is part of this feature.
 
+### Implementation added to source (not yet verified)
+- New `src/storage/sd_media_storage.h/.cpp`: microSD mount, directories, filename sanitization, image/video extension allowlist, chunked writes, file listing, delete, storage status.
+- Existing `WebConfigService` remains the only HTTP server. Added Wi-Fi AP+STA mode, NVS-saved SSID/password form, mDNS hostname `vanterion.local`, media status/list/upload/delete endpoints, and a browser upload progress UI.
+- Uploads write each WebServer multipart chunk directly to microSD. No full media file is buffered in RAM. Incomplete files are removed on abort/write failure. One upload at a time.
+- Storage folders: `/VANTERION/MEDIA/IMAGES` and `/VANTERION/MEDIA/VIDEOS`.
+- Allowed extensions: JPG/JPEG, PNG, BMP, GIF, MP4, MOV, M4V. Uploading/storing a video does not mean the ESP32 can decode/play it.
+- Common CYD SD pins: CS 5, SCK 18, MISO 19, MOSI 23. Touch driver was changed from hardware VSPI to bit-banged SPI to leave VSPI available for SD. Verify exact PCB revision before hardware use.
+- Wi-Fi portal starts AP+STA. User configures the iPhone hotspot SSID/password through the authenticated setup portal, then enables the hotspot. ESP32 Wi-Fi is 2.4 GHz only. mDNS is attempted; Serial prints the STA IP as fallback.
 
-## Media Center decision update (2026-12-05)
+### Not yet verified
+- No Arduino compile result for this change yet.
+- No physical microSD mount/read/write test.
+- No sustained or large video upload test.
+- No confirmation that iPhone Personal Hotspot routes Safari requests to the ESP32 STA address or resolves `vanterion.local` on the user's iPhone.
+- No physical verification of SD pins/PCB revision or touch calibration after the software-SPI change.
+- Do not claim build success or hardware operation until logs/tests confirm it.
 
-The user changed the storage decision: **Cloudflare R2 is now the primary remote media storage**, replacing microSD as the immediate primary store because microSD is not ready. The architecture must remain ready for microSD later.
-- R2 private bucket stores original photos/videos. Cloudflare Worker hosts the Media Center web app and API, uses an R2 binding for object operations, and issues short-lived presigned URLs for direct browser/device transfers.
-- Do not make the R2 bucket public. Never put R2 S3 access keys or general Cloudflare API tokens in ESP32 firmware or browser code. Store signing credentials as Worker secrets; device uses a separate revocable device token in NVS.
-- Browser uploads and playback go directly to R2 using short-lived URLs, keeping media bytes out of ESP32 RAM and avoiding routing large video through the board. Use multipart uploads for large/resumable files.
-- ESP32 will need Wi-Fi STA or AP+STA provisioning and HTTPS/TLS to reach Cloudflare. Current firmware is SoftAP-only, so cloud connectivity is not implemented.
-- LittleFS remains a bounded local cache/config store; NVS stores Wi-Fi/device credentials. microSD becomes a future optional storage adapter and sync source without changing the Worker API.
-- Full design: `docs/MEDIA_CENTER.md`.
-- **Not implemented:** Worker, R2 bucket/binding, CORS, app authentication, device pairing, STA mode, cloud API, LittleFS, SD, Media Center UI. No Cloudflare resources created or device tests performed.
+See `docs/MEDIA_TRANSFER.md` for the current design. The older `docs/MEDIA_CENTER.md` is now a superseded note.

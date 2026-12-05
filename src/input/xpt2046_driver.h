@@ -1,11 +1,10 @@
 #pragma once
 
 #include <Arduino.h>
-#include <SPI.h>
-#include "touch_driver.h"
+#include "../input/touch_driver.h"
 
-// Common onboard XPT2046 wiring for ESP32-2432S028 CYD boards.
-// Calibration defaults are starting values and must be checked on hardware.
+// Software-SPI XPT2046 driver. Bit-banging keeps the VSPI peripheral free
+// for the CYD onboard microSD slot.
 class XPT2046Driver : public TouchDriver {
  public:
   XPT2046Driver();
@@ -24,7 +23,6 @@ class XPT2046Driver : public TouchDriver {
   static constexpr uint16_t kRawMinY = 250;
   static constexpr uint16_t kRawMaxY = 3850;
 
-  SPIClass spi_;
   uint16_t screenWidth_ = 320;
   uint16_t screenHeight_ = 240;
   bool ready_ = false;

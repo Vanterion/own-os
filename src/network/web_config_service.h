@@ -4,8 +4,8 @@
 #include <WebServer.h>
 #include "../system/storage_manager.h"
 #include "../audio/audio_manager.h"
+#include "../storage/sd_media_storage.h"
 
-// Local-only setup portal with authenticated firmware upload.
 class WebConfigService {
  public:
   WebConfigService(StorageManager& storage, AudioManager& audio);
@@ -17,12 +17,19 @@ class WebConfigService {
  private:
   StorageManager& storage_;
   AudioManager& audio_;
+  SDMediaStorage mediaStorage_;
   WebServer server_;
   String apName_;
   String apPassword_;
   bool updateStarted_ = false;
   bool updateSucceeded_ = false;
   size_t uploadedBytes_ = 0;
+  bool mediaUploadFailed_ = false;
+  bool mediaUploadSucceeded_ = false;
+  String mediaUploadError_;
+  String mediaUploadPath_;
+  bool mdnsStarted_ = false;
+  bool previousStaConnected_ = false;
 
   bool authenticate();
   void configureRoutes();
@@ -30,6 +37,12 @@ class WebConfigService {
   void handleStatus();
   void handleAudioSetting();
   void handleAudioTest();
+  void handleNetworkSetting();
+  void handleMediaStatus();
+  void handleMediaList();
+  void handleMediaDelete();
+  void handleMediaUpload();
+  void handleMediaUploadData();
   void handleFirmwareUpload();
   void handleFirmwareUploadData();
 };

@@ -67,3 +67,18 @@ The initial XPT2046 driver uses approximate raw calibration bounds (250–3850) 
 - Use the existing board only; no external wiring or extra modules are required for the built-in display.
 - Keep Wi-Fi and Bluetooth disabled until a feature needs them.
 - Keep display/UI code modular and measure free heap on hardware.
+
+
+## On-board microSD slot
+
+For the common ESP32-2432S028 CYD revision, the onboard microSD slot uses SPI:
+| Signal | ESP32 GPIO |
+|---|---:|
+| SD CS | 5 |
+| SD SCK | 18 |
+| SD MISO | 19 |
+| SD MOSI | 23 |
+
+The firmware reserves hardware VSPI for this slot. The XPT2046 touch driver uses software SPI on GPIO25 (CLK), GPIO32 (MOSI), GPIO39 (MISO), GPIO33 (CS), and GPIO36 (IRQ). The TFT remains on HSPI.
+
+**Verify the exact PCB revision** before assuming these pins match. CYD clones/revisions exist; a failed SD mount must not trigger automatic formatting.

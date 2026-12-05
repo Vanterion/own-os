@@ -28,7 +28,7 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [ ] Verify touch calibration and coordinate mapping on the physical board
 - [ ] Verify firmware build, OTA partition layout, and display output on the physical board
 - [ ] Add interactive navigation and applications
-- [ ] Implement Media Center using LittleFS + microSD (design: [docs/MEDIA_CENTER.md](docs/MEDIA_CENTER.md))
+- [x] Add local microSD media upload/list/delete routes and iPhone-friendly portal (source implemented; hardware validation pending)
 
 > **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch-down coordinates are logged for calibration, but tap navigation is not implemented yet.
 
@@ -108,11 +108,15 @@ own-os/
 MIT — see [LICENSE](LICENSE).
 
 
-## Media Center (planned)
+## Local Media Transfer
 
-The selected design uses both LittleFS and microSD behind a common storage interface. LittleFS is intended for small local assets and metadata; microSD is the primary bulk media store. The browser will display images and play supported video while the ESP32 serves files in bounded chunks with HTTP byte-range support. This is a design specification only; neither filesystem integration nor Media Center routes/UI are implemented yet. See [Media Center Design](docs/MEDIA_CENTER.md).
+The local Media Transfer feature accepts supported image and video files from a phone browser and writes upload chunks directly to the CYD onboard microSD card. It reuses the existing authenticated `WebConfigService`; no Cloudflare R2, separate web server, or second ESP32 board is required.
 
+- iPhone Personal Hotspot connection can be configured in the local portal (2.4 GHz Wi-Fi).
+- SD storage uses the common CYD pins CS 5, SCK 18, MISO 19, MOSI 23.
+- Touch input uses software SPI so the VSPI peripheral can be reserved for the SD card.
+- Supported upload extensions: JPG/JPEG, PNG, BMP, GIF, MP4, MOV, M4V.
+- Uploads are streamed in small chunks; the complete media file is never buffered in ESP32 RAM.
+- Files are stored under `/VANTERION/MEDIA/IMAGES` and `/VANTERION/MEDIA/VIDEOS`.
 
-## Cloud Media Center (planned)
-
-The selected design uses a private Cloudflare R2 bucket for remote photo/video storage, accessed through a Cloudflare Worker API. The browser uploads and plays media using short-lived authorized URLs, keeping large media transfers out of ESP32 RAM. LittleFS is reserved for bounded local cache/configuration; microSD can be added later as an optional local storage adapter. The current firmware is SoftAP-only and does not yet have internet Wi-Fi STA mode or Cloudflare integration. No Cloudflare resources have been created. See [Media Center Design](docs/MEDIA_CENTER.md).
+See [Media Transfer Design](docs/MEDIA_TRANSFER.md). Source implementation is committed but must still pass GitHub Actions compilation and physical SD/hotspot tests.

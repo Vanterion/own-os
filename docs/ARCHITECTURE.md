@@ -21,7 +21,8 @@
 - `Screen`: UI lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
 - `ScreenManager`: switches screens and forwards update/render calls; screen objects remain owned by the application.
 - `BootScreen` and `HomeScreen`: startup and static home renderers.
-- `WebConfigService`: local Wi-Fi setup AP, HTTP Basic Authentication, device status, audio volume/mute endpoints, and ESP32 Update API upload route.
+- `WebConfigService`: authenticated AP+STA setup portal, iPhone hotspot provisioning, device/audio status, firmware update, and streamed local media upload/list/delete routes.
+- `SDMediaStorage`: onboard microSD mount, safe media paths, chunked file writes, storage status, listing, and deletion.
 
 ## Startup flow
 
@@ -72,17 +73,25 @@ ESP32-2432S028 boards may have display-controller variants. If the physical pane
 The concrete display/touch/audio drivers and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.
 
 
-## Media Center (planned)
+## Local Media Transfer
 
-The selected design uses both LittleFS and microSD. A common media storage interface will isolate filesystem details from HTTP handlers. The existing authenticated WebConfigService should own/register Media API routes so the device does not start a second HTTP server on port 80. The browser handles image decoding and video playback; ESP32 serves files in fixed-size chunks and supports HTTP Range requests for seeking. File listings are paginated, uploads are streamed, and only one media stream is allowed initially. SD mount failure must not block boot; do not auto-format filesystems. See [MEDIA_CENTER.md](MEDIA_CENTER.md) for endpoint contracts, path safety, resource limits, and staged implementation.
+The local Media Transfer feature runs inside the existing `WebConfigService` on port 80. The browser uploads media using the WebServer multipart upload callback; each incoming chunk is written directly to the microSD card through `SDMediaStorage`. The firmware does not buffer whole files in RAM.
 
-This is a design plan only. LittleFS, SD, media APIs, Range streaming, uploads, and the web application are not implemented or tested.
+The common CYD SD slot uses VSPI with CS 5, SCK 18, MISO 19, and MOSI 23. Because the existing XPT2046 driver had assigned VSPI to a different set of pins, touch input now uses bit-banged SPI on GPIO25/32/39/33, leaving the hardware VSPI peripheral for the SD card. The TFT remains on HSPI.
+
+The portal runs in Wi-Fi AP+STA mode. The setup AP remains available while the device attempts to join a saved 2.4 GHz network such as an iPhone Personal Hotspot. mDNS advertises `vanterion.local` when supported; the STA IP is also printed to Serial Monitor.
+
+Storage paths:
+- `/VANTERION/MEDIA/IMAGES`
+- `/VANTERION/MEDIA/VIDEOS`
+
+Only allowlisted extensions are accepted. Filenames are sanitized, duplicate names receive a suffix, writes are streamed, incomplete uploads are removed, and a small free-space reserve is retained. microSD mount failure does not block OS startup and the card is never auto-formatted.
+
+This is source implementation only. Compile, exact board revision, SD mounting, sustained writes, iPhone hotspot routing/mDNS, and large-file uploads remain to be physically verified. See [MEDIA_TRANSFER.md](MEDIA_TRANSFER.md).
 
 
-## Cloud Media Center (planned)
+## SD hardware assumptions
 
-Cloudflare R2 is the selected primary remote media store. A Cloudflare Worker will host the Media Center web app/API and access a private R2 bucket through a binding. Authenticated browser clients receive short-lived, single-object presigned URLs for direct uploads/downloads, so image/video bytes bypass ESP32 RAM and video playback can use HTTP byte ranges in the browser. R2 signing credentials stay in Worker secrets; the ESP32 stores only a revocable device token in NVS.
-
-The current firmware is SoftAP-only. Cloud connectivity requires adding Wi-Fi STA/AP+STA provisioning and HTTPS/TLS. LittleFS is a bounded local cache/config store; microSD will be a future optional storage adapter/sync source. See [MEDIA_CENTER.md](MEDIA_CENTER.md).
-
-This is design only. No Worker, R2 bucket/binding, CORS, pairing, STA mode, cloud API, or Media Center UI has been implemented or tested.
+- Common CYD microSD SPI pins: CS GPIO5, SCK GPIO18, MISO GPIO19, MOSI GPIO23.
+- SD uses VSPI. Touch uses software SPI to avoid sharing the VSPI peripheral with different pin assignments.
+- Exact CYD PCB revision and SD pin mapping must be checked on the physical board before treating this mapping as verified.

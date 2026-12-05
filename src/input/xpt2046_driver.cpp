@@ -1,28 +1,43 @@
 #include "xpt2046_driver.h"
 
-XPT2046Driver::XPT2046Driver() : spi_(VSPI) {}
+XPT2046Driver::XPT2046Driver() {}
 
 bool XPT2046Driver::begin(uint16_t screenWidth, uint16_t screenHeight) {
   screenWidth_ = screenWidth;
   screenHeight_ = screenHeight;
-
+  pinMode(kTouchSck, OUTPUT);
+  pinMode(kTouchMosi, OUTPUT);
+  pinMode(kTouchMiso, INPUT);
   pinMode(kTouchCs, OUTPUT);
-  digitalWrite(kTouchCs, HIGH);
   pinMode(kTouchIrq, INPUT);
-
-  spi_.begin(kTouchSck, kTouchMiso, kTouchMosi, kTouchCs);
+  digitalWrite(kTouchSck, LOW);
+  digitalWrite(kTouchMosi, LOW);
+  digitalWrite(kTouchCs, HIGH);
   ready_ = screenWidth_ > 0 && screenHeight_ > 0;
   return ready_;
 }
 
 uint16_t XPT2046Driver::readRaw(uint8_t command) {
-  spi_.beginTransaction(SPISettings(2000000, MSBFIRST, SPI_MODE0));
   digitalWrite(kTouchCs, LOW);
-  spi_.transfer(command);
-  const uint16_t value = static_cast<uint16_t>(spi_.transfer16(0x0000) >> 3) & 0x0FFF;
+  for (int8_t bit = 7; bit >= 0; --bit) {
+    digitalWrite(kTouchSck, LOW);
+    digitalWrite(kTouchMosi, (command >> bit) & 0x01);
+    delayMicroseconds(1);
+    digitalWrite(kTouchSck, HIGH);
+    delayMicroseconds(1);
+  }
+
+  uint16_t value = 0;
+  for (uint8_t bit = 0; bit < 16; ++bit) {
+    digitalWrite(kTouchSck, LOW);
+    delayMicroseconds(1);
+    digitalWrite(kTouchSck, HIGH);
+    delayMicroseconds(1);
+    value = static_cast<uint16_t>((value << 1) | (digitalRead(kTouchMiso) ? 1 : 0));
+  }
+  digitalWrite(kTouchSck, LOW);
   digitalWrite(kTouchCs, HIGH);
-  spi_.endTransaction();
-  return value;
+  return static_cast<uint16_t>((value >> 3) & 0x0FFF);
 }
 
 uint16_t XPT2046Driver::clampMap(
@@ -38,17 +53,14 @@ uint16_t XPT2046Driver::clampMap(
 TouchPoint XPT2046Driver::read() {
   TouchPoint point;
   if (!ready_ || digitalRead(kTouchIrq) != LOW) return point;
-
-  // The common CYD landscape orientation swaps the raw X/Y axes.
   uint16_t rawX = 0;
   uint16_t rawY = 0;
   for (uint8_t i = 0; i < 3; ++i) {
-    rawY += readRaw(0xD0);  // X position conversion
-    rawX += readRaw(0x90);  // Y position conversion
+    rawY += readRaw(0xD0);
+    rawX += readRaw(0x90);
   }
   rawX /= 3;
   rawY /= 3;
-
   point.pressed = true;
   point.x = clampMap(rawX, kRawMinX, kRawMaxX, screenWidth_ - 1, false);
   point.y = clampMap(rawY, kRawMinY, kRawMaxY, screenHeight_ - 1, true);

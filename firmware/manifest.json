@@ -1,0 +1,8 @@
+{
+  "product": "VANTERION OS",
+  "version": "0.1.0-dev",
+  "channel": "stable",
+  "repository": "Vanterion/own-os",
+  "update_policy": "notify_and_confirm",
+  "minimum_battery_percent": 30
+}

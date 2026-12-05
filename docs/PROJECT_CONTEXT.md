@@ -42,13 +42,13 @@ Read this file and the current repository before continuing project work.
 ### Network and web configuration
 - `WebConfigService`: starts a password-protected local Wi-Fi AP with a Basic Auth web portal at `http://192.168.4.1`.
 - AP SSID is `VANTERION-SETUP-XXXXXX`; a random 20-character password is stored in Preferences and printed to Serial at boot.
-- Web portal provides status, volume slider (0–100%), mute toggle, and `.bin` firmware uploads through ESP32 `Update`. Audio settings are persisted through AudioManager.
-- OTA requires an OTA-capable partition scheme and has not been tested. The authenticated portal now exposes volume (0–100%) and mute controls through AudioManager; physical speaker output has not been tested.
+- Web portal provides status, volume slider (0–100%), mute toggle, a user-triggered short test tone, and `.bin` firmware uploads through ESP32 `Update`. Audio settings are persisted through AudioManager.
+- OTA requires an OTA-capable partition scheme and has not been tested. The authenticated portal exposes volume (0–100%), mute and a short test tone through AudioManager; physical speaker output has not been tested.
 
 ### Audio
 - `AudioManager` initializes I2S0 built-in DAC mode and selects DAC2 / GPIO26, which feeds the CYD onboard SC8002B amplifier.
 - Volume (0–100%) and mute state are stored in Preferences. `writePcm16()` applies software gain to signed mono PCM16 samples.
-- The web portal exposes volume and mute controls. There is not yet a media decoder/player or an application that supplies PCM samples; output is a driver foundation only.
+- The web portal exposes volume, mute and a short 440 Hz test tone. There is not yet a media decoder/player or an application that supplies general PCM audio; output remains a driver foundation.
 - No Arduino compile or physical speaker test has been completed.
 
 ### UI

@@ -6,6 +6,7 @@
 #include "src/ui/home_screen.h"
 #include "src/ui/screen_manager.h"
 #include "src/network/web_config_service.h"
+#include "src/audio/audio_manager.h"
 
 namespace {
 constexpr uint32_t kBootScreenDurationMs = 1800;
@@ -15,7 +16,8 @@ ILI9341Driver displayDriver;
 XPT2046Driver touchDriver;
 DisplayManager displayManager;
 ScreenManager screenManager(displayManager);
-WebConfigService webConfigService(systemManager.storage());
+AudioManager audioManager(systemManager.storage());
+WebConfigService webConfigService(systemManager.storage(), audioManager);
 
 BootScreen bootScreen("0.1.0-dev");
 HomeScreen homeScreen;
@@ -31,7 +33,7 @@ void setup() {
   delay(200);
 
   const bool coreReady = systemManager.begin();
-  if (!webConfigService.begin()) {
+  if (!audioManager.begin()) {\n    Serial.println("[AUDIO] Audio output unavailable.");\n  }\n  if (!webConfigService.begin()) {
     Serial.println("[WEB] Configuration portal unavailable.");
   }
   if (!coreReady) {

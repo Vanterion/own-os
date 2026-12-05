@@ -39,6 +39,13 @@ Read this file and the current repository before continuing project work.
 - `XPT2046Driver`: onboard XPT2046 driver on a separate VSPI bus using common GPIO 25/39/32/33/36.
 - Main loop logs touch-down coordinates to Serial for calibration. Initial calibration bounds are approximate; no tap actions are connected yet.
 
+### GitHub firmware pipeline
+- Added `.github/workflows/firmware-build.yml`: source-code pushes to `main` trigger Arduino CLI compilation for `esp32:esp32:esp32:PartitionScheme=default`.
+- On successful compilation, workflow publishes a GitHub Release with `VANTERION_OS.bin` and `manifest.json`; documentation-only changes are ignored.
+- Added `firmware/manifest.json` as the update metadata template.
+- Device-side GitHub polling, internet Wi-Fi client setup, update notification, and automatic/confirmed OTA installation are NOT implemented yet. The current device starts only a local SoftAP portal; it cannot fetch GitHub Releases until an internet connection mode is added.
+- Workflow has been committed but has not yet run; build success and release asset naming still need verification.
+
 ### Network and web configuration
 - `WebConfigService`: starts a password-protected local Wi-Fi AP with a Basic Auth web portal at `http://192.168.4.1`.
 - AP SSID is `VANTERION-SETUP-XXXXXX`; a random 20-character password is stored in Preferences and printed to Serial at boot.
@@ -67,6 +74,8 @@ Install via Library Manager:
 Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Monitor: 115200 baud.
 
 ## Not implemented / not verified
+- GitHub Actions firmware build/release workflow is committed but its first run has not been verified.
+- ESP32 cannot yet check GitHub for new firmware; internet Wi-Fi client configuration and device-side GitHub OTA updater remain to be implemented.
 
 - No Arduino compile result yet.
 - AudioManager source is committed but not compiled or physically tested; no media source currently feeds PCM samples to it.

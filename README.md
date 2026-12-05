@@ -23,6 +23,7 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [x] Apply software PCM volume scaling (0–100%) and mute state
 - [x] Persist audio volume and enabled state in Preferences
 - [x] Add authenticated web controls for volume and mute
+- [x] Add a user-triggered short speaker test tone in the web portal
 - [x] Add initial XPT2046 touch input driver
 - [ ] Verify touch calibration and coordinate mapping on the physical board
 - [ ] Verify firmware build, OTA partition layout, and display output on the physical board
@@ -59,9 +60,9 @@ The firmware attempts to initialize the built-in display, shows the VANTERION OS
 
 ## Local Web Configuration and OTA
 
-The firmware starts a password-protected Wi-Fi setup access point named `VANTERION-SETUP-XXXXXX`. The generated portal password is stored in Preferences and printed to Serial Monitor at 115200 baud. Connect a phone to that access point, then open `http://192.168.4.1`. The portal uses HTTP Basic Authentication (username `admin`, password equal to the portal password) and provides device status, audio mute and volume controls (0–100%), and `.bin` firmware upload. Volume scaling is applied to signed PCM16 samples before output through the ESP32 internal DAC2 on GPIO26 to the onboard SC8002B amplifier.
+The firmware starts a password-protected Wi-Fi setup access point named `VANTERION-SETUP-XXXXXX`. The generated portal password is stored in Preferences and printed to Serial Monitor at 115200 baud. Connect a phone to that access point, then open `http://192.168.4.1`. The portal uses HTTP Basic Authentication (username `admin`, password equal to the portal password) and provides device status, audio mute and volume controls (0–100%), a short test tone button, and `.bin` firmware upload. Volume scaling is applied to signed PCM16 samples before output through the ESP32 internal DAC2 on GPIO26 to the onboard SC8002B amplifier.
 
-**Important:** Select an ESP32 partition scheme with OTA app slots before the first upload. OTA will fail if the selected partition table has no OTA slot or insufficient space. The onboard amplifier input is driven by GPIO26 (internal DAC2); no additional amplifier module or user wiring is planned. AudioManager currently provides the PCM output and software gain path, but a media/player source has not yet been added. Physical audio output and volume steps still need testing.
+**Important:** Select an ESP32 partition scheme with OTA app slots before the first upload. OTA will fail if the selected partition table has no OTA slot or insufficient space. The onboard amplifier input is driven by GPIO26 (internal DAC2); no additional amplifier module or user wiring is planned. AudioManager currently provides the PCM output and software gain path, but a media/player source has not yet been added. A short test tone is available in the web portal; physical audio output and volume steps still need testing.
 
 ## Architecture principles
 

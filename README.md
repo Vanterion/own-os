@@ -58,6 +58,10 @@ Then:
 
 The firmware attempts to initialize the built-in display, shows the VANTERION OS boot screen, then switches to the static Home screen.
 
+## GitHub firmware builds
+
+Every source-code push to `main` triggers `.github/workflows/firmware-build.yml`. If compilation succeeds, GitHub Actions publishes a Release containing `VANTERION_OS.bin` and `manifest.json`. Documentation-only changes do not trigger a build. This is the build-and-publish stage; automatic device-side GitHub update checking and installation are not implemented yet.
+
 ## Local Web Configuration and OTA
 
 The firmware starts a password-protected Wi-Fi setup access point named `VANTERION-SETUP-XXXXXX`. The generated portal password is stored in Preferences and printed to Serial Monitor at 115200 baud. Connect a phone to that access point, then open `http://192.168.4.1`. The portal uses HTTP Basic Authentication (username `admin`, password equal to the portal password) and provides device status, audio mute and volume controls (0–100%), a short test tone button, and `.bin` firmware upload. Volume scaling is applied to signed PCM16 samples before output through the ESP32 internal DAC2 on GPIO26 to the onboard SC8002B amplifier.

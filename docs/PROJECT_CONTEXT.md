@@ -44,7 +44,7 @@ Read this file and the current repository before continuing project work.
 - On successful compilation, workflow publishes a GitHub Release with `VANTERION_OS.bin` and `manifest.json`; documentation-only changes are ignored.
 - Added `firmware/manifest.json` as the update metadata template.
 - Device-side GitHub polling, internet Wi-Fi client setup, update notification, and automatic/confirmed OTA installation are NOT implemented yet. The current device starts only a local SoftAP portal; it cannot fetch GitHub Releases until an internet connection mode is added.
-- Workflow has been committed but has not yet run; build success and release asset naming still need verification.
+- First GitHub Actions run (`47507924949`) failed before compilation because Arduino CLI expected the sketch folder's main file to match the folder name (`own-os.ino`), while the actual sketch is `VANTERION_OS.ino`. The workflow is being corrected to stage the sketch under `.ci/VANTERION_OS/`; the next run must verify actual compilation and Release publication.
 
 ### Network and web configuration
 - `WebConfigService`: starts a password-protected local Wi-Fi AP with a Basic Auth web portal at `http://192.168.4.1`.
@@ -74,7 +74,7 @@ Install via Library Manager:
 Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Monitor: 115200 baud.
 
 ## Not implemented / not verified
-- GitHub Actions firmware build/release workflow is committed but its first run has not been verified.
+- GitHub Actions workflow first run failed because the sketch folder and `.ino` filename did not match; workflow fix now stages the sketch in a correctly named folder. Recheck the next run before claiming build/release success.
 - ESP32 cannot yet check GitHub for new firmware; internet Wi-Fi client configuration and device-side GitHub OTA updater remain to be implemented.
 
 - No Arduino compile result yet.
@@ -87,12 +87,12 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 
 ## Next steps
 
-1. User installs the two Adafruit libraries and flashes the firmware over USB.
-2. Verify the selected partition scheme has OTA app slots; upload OTA only after initial USB flash.
-3. If compile fails, use the exact compiler output to fix it.
-4. If the screen works, calibrate touch and implement tap navigation.
-5. If the screen stays blank or wrong, verify the panel controller/revision before changing pin definitions.
-6. Update this handoff and related docs after meaningful changes.
+2. User installs the two Adafruit libraries and flashes the firmware over USB.
+3. Verify the selected partition scheme has OTA app slots; upload OTA only after initial USB flash.
+4. If compile fails, use the exact compiler output to fix it.
+5. If the screen works, calibrate touch and implement tap navigation.
+6. If the screen stays blank or wrong, verify the panel controller/revision before changing pin definitions.
+7. Update this handoff and related docs after meaningful changes.
 
 ## Resume instructions
 

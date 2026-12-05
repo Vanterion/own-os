@@ -98,3 +98,17 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 
 Read the latest repository state and this file before continuing:
 https://github.com/Vanterion/own-os/blob/main/docs/PROJECT_CONTEXT.md
+
+
+## Media Center decision (2026-12-05)
+
+User selected **both LittleFS and microSD** for the Media Center.
+- LittleFS: small local assets, metadata, thumbnail/cache files, and optional small images.
+- microSD: primary bulk photo/video storage.
+- NVS/Preferences remains for settings and credentials; it is not media storage.
+- Media Center web app will be served through the existing authenticated WebConfigService, reusing its WebServer rather than starting another server.
+- Planned API includes storage status, paginated listing, file reads, streamed upload, delete, and mkdir. Video playback is browser-side; ESP32 serves bounded chunks with HTTP Range support for seeking.
+- Initial constraints: one concurrent media stream, small fixed transfer buffer, paginated listings, streamed uploads, strict path validation, extension/MIME allowlist, no auto-format on mount failure.
+- Exact SD slot pins, flash partition sizes, and board revision must be verified before implementation.
+- Design specification: `docs/MEDIA_CENTER.md`.
+- **Not implemented or tested:** LittleFS, SD driver, Media API, Range streaming, upload/delete, and Media Center web UI. Existing repository still has Preferences/NVS only.

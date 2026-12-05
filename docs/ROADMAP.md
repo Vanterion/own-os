@@ -48,6 +48,7 @@ Items are marked complete when implemented in source; hardware verification is t
 - [x] Add PCM16 software volume scaling and mute
 - [x] Persist audio volume (0–100%) and enabled state
 - [x] Add web portal volume slider and mute control
+- [x] Add a short, user-triggered speaker test tone
 - [x] Authenticated `.bin` firmware upload endpoint using ESP32 Update API
 - [ ] Confirm OTA partition table and test firmware update on hardware
 - [ ] Add a media/audio source that feeds PCM16 samples to AudioManager

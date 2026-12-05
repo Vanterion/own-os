@@ -1,6 +1,7 @@
 #include "src/system/system_manager.h"
 #include "src/display/display_manager.h"
 #include "src/display/ili9341_driver.h"
+#include "src/input/xpt2046_driver.h"
 #include "src/ui/boot_screen.h"
 #include "src/ui/home_screen.h"
 #include "src/ui/screen_manager.h"
@@ -11,6 +12,7 @@ constexpr uint32_t kBootScreenDurationMs = 1800;
 
 SystemManager systemManager;
 ILI9341Driver displayDriver;
+XPT2046Driver touchDriver;
 DisplayManager displayManager;
 ScreenManager screenManager(displayManager);
 WebConfigService webConfigService(systemManager.storage());
@@ -20,6 +22,8 @@ HomeScreen homeScreen;
 
 uint32_t bootScreenStartedAt = 0;
 bool displayReady = false;
+bool touchReady = false;
+bool previousTouchPressed = false;
 }
 
 void setup() {
@@ -50,6 +54,9 @@ void setup() {
     displayManager.width(),
     displayManager.height()
   );
+
+  touchReady = touchDriver.begin(displayManager.width(), displayManager.height());
+  Serial.println(touchReady ? "[INPUT] Touch controller initialized." : "[INPUT] Touch controller unavailable.");
 
   if (screenManager.setScreen(bootScreen)) {
     bootScreenStartedAt = millis();

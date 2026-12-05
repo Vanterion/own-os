@@ -19,7 +19,7 @@ ScreenManager screenManager(displayManager);
 AudioManager audioManager(systemManager.storage());
 WebConfigService webConfigService(systemManager.storage(), audioManager);
 
-BootScreen bootScreen("0.1.0-dev");
+BootScreen bootScreen("0.2.0-dev");
 HomeScreen homeScreen;
 
 uint32_t bootScreenStartedAt = 0;

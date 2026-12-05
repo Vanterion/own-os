@@ -52,7 +52,7 @@ jobs:
         run: |
           mkdir -p release
           cp build/VANTERION_OS.ino.bin release/VANTERION_OS.bin
-          printf '{"version":"0.1.0-build.%s","commit":"%s","firmware":"VANTERION_OS.bin"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > release/manifest.json
+          printf '{"version":"0.2.0-build.%s","commit":"%s","firmware":"VANTERION_OS.bin"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > release/manifest.json
 
       - name: Publish GitHub Release
         env:

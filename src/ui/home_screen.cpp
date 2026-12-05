@@ -18,5 +18,5 @@ void HomeScreen::onDraw(DisplayManager& display) {
   display.drawText(16, 92, "System interface ready", kWhite, kBlack, 1);
   display.drawText(16, 132, "Applications", kMuted, kBlack, 1);
   display.drawText(16, 158, "Settings", kMuted, kBlack, 1);
-  display.drawText(16, 218, "0.1.0-dev", kMuted, kBlack, 1);
+  display.drawText(16, 218, "0.2.0-dev", kMuted, kBlack, 1);
 }

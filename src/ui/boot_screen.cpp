@@ -8,7 +8,7 @@ constexpr uint16_t kAccent = 0x07FF;
 }
 
 BootScreen::BootScreen(const char* version)
-    : version_(version != nullptr ? version : "0.1.0-dev") {}
+    : version_(version != nullptr ? version : "0.2.0-dev") {}
 
 void BootScreen::onDraw(DisplayManager& display) {
   if (!display.isReady()) {

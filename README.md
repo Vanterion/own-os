@@ -4,7 +4,7 @@ A lightweight, modular operating-system-style firmware for ESP32 devices.
 
 **Repository:** `Vanterion/own-os`  
 **System name:** **VANTERION OS**  
-**Version:** `0.1.0-dev`  
+**Version:** `0.2.0-dev`  
 **Status:** Early development
 
 VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8-inch TFT. This is embedded firmware, not Android or desktop Linux.

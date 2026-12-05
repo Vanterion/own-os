@@ -29,7 +29,7 @@ Items are marked complete when implemented in source; hardware verification is t
 - [x] Concrete ILI9341 driver for onboard TFT
 - [x] Built-in backlight control
 - [ ] Compile and verify display output over USB flash
-- [ ] Touch driver and input abstraction
+- [x] XPT2046 touch driver and input abstraction (initial calibration)\n- [ ] Verify touch coordinates and calibration on board
 - [ ] TF card storage driver
 
 ## Phase 4 — User interface
@@ -37,7 +37,7 @@ Items are marked complete when implemented in source; hardware verification is t
 - [x] Boot screen
 - [x] Static Home screen
 - [x] Boot-to-Home transition
-- [ ] Touch navigation
+- [ ] Touch navigation and tap handling
 - [ ] Interactive Applications and Settings pages
 
 ## Phase 5 — Connectivity and device management\n- [x] Local Wi-Fi setup access point and password-protected web portal (source implemented)\n- [x] Device status endpoint\n- [x] Persist audio enabled/disabled preference\n- [x] Authenticated `.bin` firmware upload endpoint using ESP32 Update API\n- [ ] Confirm OTA partition table and test firmware update on hardware\n- [ ] Connect audio preference to the existing 3 W speaker amplifier control\n- [ ] Add Wi-Fi client/network configuration\n\n## Phase 6 — Applications

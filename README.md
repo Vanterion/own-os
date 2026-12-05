@@ -18,7 +18,7 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [x] Boot and basic Home screen renderers
 - [x] On-board ILI9341 driver for the common ESP32-2432S028 pin layout
 - [x] Startup integration: Boot screen followed by Home screen
-- [x] Add authenticated local Web Configuration portal and OTA upload endpoint (source implemented; hardware test pending)\n- [x] Persist audio enabled/disabled preference (speaker amplifier control pin not yet integrated)\n- [ ] Add and test touch input
+- [x] Add authenticated local Web Configuration portal and OTA upload endpoint (source implemented; hardware test pending)\n- [x] Persist audio enabled/disabled preference (speaker amplifier control pin not yet integrated)\n- [x] Add initial XPT2046 touch input driver\n- [ ] Verify touch calibration and coordinate mapping on the physical board
 - [ ] Verify firmware build, OTA partition layout, and display output on the physical board
 - [ ] Add interactive navigation and applications
 
@@ -29,7 +29,7 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - Board: ESP32-2432S028 (CYD)
 - Display target: ILI9341, 240×320 panel, landscape UI
 - On-board display connections are used internally; no external wiring is required.
-- Touch support is planned but not yet connected in software.
+- Touch input uses the common onboard XPT2046 pin layout; calibration still needs physical verification.
 
 See [Hardware Notes](docs/HARDWARE.md).
 

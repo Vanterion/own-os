@@ -33,7 +33,9 @@ void setup() {
   delay(200);
 
   const bool coreReady = systemManager.begin();
-  if (!audioManager.begin()) {\n    Serial.println("[AUDIO] Audio output unavailable.");\n  }\n  if (!webConfigService.begin()) {
+  if (!audioManager.begin()) {
+    Serial.println("[AUDIO] Audio output unavailable.");
+  }\n  if (!webConfigService.begin()) {
     Serial.println("[WEB] Configuration portal unavailable.");
   }
   if (!coreReady) {
@@ -75,7 +77,7 @@ void loop() {
     if (touchReady) {
       const TouchPoint touch = touchDriver.read();
       if (touch.pressed && !previousTouchPressed) {
-        Serial.printf("[INPUT] Touch: x=%u y=%u\\n", touch.x, touch.y);
+        Serial.printf("[INPUT] Touch: x=%u y=%u\n", touch.x, touch.y);
       }
       previousTouchPressed = touch.pressed;
     }

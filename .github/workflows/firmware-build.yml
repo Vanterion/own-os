@@ -1,0 +1,62 @@
+name: VANTERION OS Firmware Build
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "README.md"
+      - "docs/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ESP32 firmware
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 platform
+        run: |
+          arduino-cli config init
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+
+      - name: Install Arduino libraries
+        run: |
+          arduino-cli lib update-index
+          arduino-cli lib install "Adafruit GFX Library"
+          arduino-cli lib install "Adafruit ILI9341"
+
+      - name: Compile VANTERION OS
+        run: |
+          mkdir -p build
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32:PartitionScheme=default \
+            --output-dir build \
+            .
+
+      - name: Prepare firmware package
+        run: |
+          mkdir -p release
+          cp build/VANTERION_OS.ino.bin release/VANTERION_OS.bin
+          printf '{"version":"0.1.0-build.%s","commit":"%s","firmware":"VANTERION_OS.bin"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > release/manifest.json
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" \
+            release/VANTERION_OS.bin \
+            release/manifest.json \
+            --title "VANTERION OS Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automated firmware build from commit ${GITHUB_SHA}. This build was published only after a successful compile."

@@ -60,7 +60,7 @@ The firmware attempts to initialize the built-in display, shows the VANTERION OS
 
 ## GitHub firmware builds
 
-Every source-code push to `main` triggers `.github/workflows/firmware-build.yml`. If compilation succeeds, GitHub Actions publishes a Release containing `VANTERION_OS.bin` and `manifest.json`. Documentation-only changes do not trigger a build. This is the build-and-publish stage; automatic device-side GitHub update checking and installation are not implemented yet.
+Every source-code push to `main` triggers `.github/workflows/firmware-build.yml`. If compilation succeeds, GitHub Actions publishes a Release containing `VANTERION_OS.bin` and `manifest.json`. Documentation-only changes do not trigger a build. The first run exposed a sketch-folder naming mismatch; the workflow now stages the sketch in a folder named `VANTERION_OS`. Check the Actions result before using a Release. This is the build-and-publish stage; automatic device-side GitHub update checking and installation are not implemented yet.
 
 ## Local Web Configuration and OTA
 

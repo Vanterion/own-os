@@ -8,7 +8,7 @@ bool XPT2046Driver::begin(uint16_t screenWidth, uint16_t screenHeight) {
 
   pinMode(kTouchCs, OUTPUT);
   digitalWrite(kTouchCs, HIGH);
-  pinMode(kTouchIrq, INPUT_PULLUP);
+  pinMode(kTouchIrq, INPUT);
 
   spi_.begin(kTouchSck, kTouchMiso, kTouchMosi, kTouchCs);
   ready_ = screenWidth_ > 0 && screenHeight_ > 0;

@@ -112,3 +112,15 @@ User selected **both LittleFS and microSD** for the Media Center.
 - Exact SD slot pins, flash partition sizes, and board revision must be verified before implementation.
 - Design specification: `docs/MEDIA_CENTER.md`.
 - **Not implemented or tested:** LittleFS, SD driver, Media API, Range streaming, upload/delete, and Media Center web UI. Existing repository still has Preferences/NVS only.
+
+
+## Media Center decision update (2026-12-05)
+
+The user changed the storage decision: **Cloudflare R2 is now the primary remote media storage**, replacing microSD as the immediate primary store because microSD is not ready. The architecture must remain ready for microSD later.
+- R2 private bucket stores original photos/videos. Cloudflare Worker hosts the Media Center web app and API, uses an R2 binding for object operations, and issues short-lived presigned URLs for direct browser/device transfers.
+- Do not make the R2 bucket public. Never put R2 S3 access keys or general Cloudflare API tokens in ESP32 firmware or browser code. Store signing credentials as Worker secrets; device uses a separate revocable device token in NVS.
+- Browser uploads and playback go directly to R2 using short-lived URLs, keeping media bytes out of ESP32 RAM and avoiding routing large video through the board. Use multipart uploads for large/resumable files.
+- ESP32 will need Wi-Fi STA or AP+STA provisioning and HTTPS/TLS to reach Cloudflare. Current firmware is SoftAP-only, so cloud connectivity is not implemented.
+- LittleFS remains a bounded local cache/config store; NVS stores Wi-Fi/device credentials. microSD becomes a future optional storage adapter and sync source without changing the Worker API.
+- Full design: `docs/MEDIA_CENTER.md`.
+- **Not implemented:** Worker, R2 bucket/binding, CORS, app authentication, device pairing, STA mode, cloud API, LittleFS, SD, Media Center UI. No Cloudflare resources created or device tests performed.

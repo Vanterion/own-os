@@ -10,14 +10,18 @@
 ## Current modules
 
 - `SystemManager`: startup/update lifecycle, state, event processing and diagnostics.
-- `StorageManager`: ESP32 Preferences namespace `vanterion`.\n- `AudioManager`: mono PCM16 output through the ESP32 internal DAC2 / GPIO26 to the CYD onboard SC8002B amplifier; applies software volume and mute.
+- `StorageManager`: ESP32 Preferences namespace `vanterion`.
+- `AudioManager`: mono PCM16 output through the ESP32 internal DAC2 / GPIO26 to the CYD onboard SC8002B amplifier; applies software volume and mute.
 - `EventManager`: fixed-size queue with eight slots; main-loop use only.
 - `DisplayDriver`: hardware-driver interface.
 - `ILI9341Driver`: concrete onboard TFT driver for the common ESP32-2432S028 CYD mapping.
-- `DisplayManager`: driver attachment, initialization, status and guarded drawing.\n- `TouchDriver`: hardware-independent touch input interface.\n- `XPT2046Driver`: onboard touch controller driver on a separate VSPI bus; reports screen coordinates to the main loop.
+- `DisplayManager`: driver attachment, initialization, status and guarded drawing.
+- `TouchDriver`: hardware-independent touch input interface.
+- `XPT2046Driver`: onboard touch controller driver on a separate VSPI bus; reports screen coordinates to the main loop.
 - `Screen`: UI lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
 - `ScreenManager`: switches screens and forwards update/render calls; screen objects remain owned by the application.
-- `BootScreen` and `HomeScreen`: startup and static home renderers.\n- `WebConfigService`: local Wi-Fi setup AP, HTTP Basic Authentication, device status, audio volume/mute endpoints, and ESP32 Update API upload route.
+- `BootScreen` and `HomeScreen`: startup and static home renderers.
+- `WebConfigService`: local Wi-Fi setup AP, HTTP Basic Authentication, device status, audio volume/mute endpoints, and ESP32 Update API upload route.
 
 ## Startup flow
 
@@ -27,11 +31,21 @@
 4. Enable the built-in backlight.
 5. Render the Boot screen.
 6. After approximately 1.8 seconds, switch to Home.
-7. Start the local setup access point and authenticated web portal.\n8. Continue system, web-server and screen updates in the main loop.
+7. Start the local setup access point and authenticated web portal.
+8. Continue system, web-server and screen updates in the main loop.
 
 The current display driver uses the board's internal PCB connections. No external wiring is required. The driver targets the ILI9341 controller specified by the user's product listing.
 
-## Audio data path\n\n1. An audio source supplies signed mono PCM16 samples to `AudioManager::writePcm16`.\n2. AudioManager applies the saved 0–100% gain or mute state.\n3. Samples are converted to the ESP32 internal 8-bit DAC format.\n4. I2S0 DAC2 / GPIO26 feeds the board's onboard SC8002B amplifier and P4 speaker connector.\n\nNo media decoder or application-level audio source is implemented yet; the output path is a driver foundation.\n\n## Hardware assumptions
+## Audio data path
+
+1. An audio source supplies signed mono PCM16 samples to `AudioManager::writePcm16`.
+2. AudioManager applies the saved 0–100% gain or mute state.
+3. Samples are converted to the ESP32 internal 8-bit DAC format.
+4. I2S0 DAC2 / GPIO26 feeds the board's onboard SC8002B amplifier and P4 speaker connector.
+
+No media decoder or application-level audio source is implemented yet; the output path is a driver foundation.
+
+## Hardware assumptions
 
 - Board family: ESP32-2432S028 (CYD), previously identified by the user.
 - TFT: ILI9341 according to the supplied listing.
@@ -42,6 +56,16 @@ The current display driver uses the board's internal PCB connections. No externa
 
 ESP32-2432S028 boards may have display-controller variants. If the physical panel does not match ILI9341, the driver must be adjusted to the actual board revision.
 
-## Web configuration and firmware update\n\n- The device starts a setup AP with SSID `VANTERION-SETUP-XXXXXX`.\n- A random 20-character portal password is generated once, saved in Preferences and printed to Serial Monitor.\n- Portal URL: `http://192.168.4.1`; HTTP Basic Authentication username: `admin`; password: the generated portal password.\n- `/api/status` reports version, uptime, free heap, audio enabled state and volume.\n- `/api/audio` updates AudioManager's enabled state and volume (0–100%); both are persisted in Preferences. Software gain is applied when PCM samples are written.\n- `/update` accepts an authenticated `.bin` upload through the ESP32 Update API.\n- OTA requires an OTA-capable partition scheme and sufficient free app slot space.\n\n## Validation status
+## Web configuration and firmware update
+
+- The device starts a setup AP with SSID `VANTERION-SETUP-XXXXXX`.
+- A random 20-character portal password is generated once, saved in Preferences and printed to Serial Monitor.
+- Portal URL: `http://192.168.4.1`; HTTP Basic Authentication username: `admin`; password: the generated portal password.
+- `/api/status` reports version, uptime, free heap, audio enabled state and volume.
+- `/api/audio` updates AudioManager's enabled state and volume (0–100%); both are persisted in Preferences. Software gain is applied when PCM samples are written.
+- `/update` accepts an authenticated `.bin` upload through the ESP32 Update API.
+- OTA requires an OTA-capable partition scheme and sufficient free app slot space.
+
+## Validation status
 
 The concrete display/touch/audio drivers and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.

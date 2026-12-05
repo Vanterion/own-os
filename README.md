@@ -28,6 +28,7 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [ ] Verify touch calibration and coordinate mapping on the physical board
 - [ ] Verify firmware build, OTA partition layout, and display output on the physical board
 - [ ] Add interactive navigation and applications
+- [ ] Implement Media Center using LittleFS + microSD (design: [docs/MEDIA_CENTER.md](docs/MEDIA_CENTER.md))
 
 > **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch-down coordinates are logged for calibration, but tap navigation is not implemented yet.
 
@@ -105,3 +106,8 @@ own-os/
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+## Media Center (planned)
+
+The selected design uses both LittleFS and microSD behind a common storage interface. LittleFS is intended for small local assets and metadata; microSD is the primary bulk media store. The browser will display images and play supported video while the ESP32 serves files in bounded chunks with HTTP byte-range support. This is a design specification only; neither filesystem integration nor Media Center routes/UI are implemented yet. See [Media Center Design](docs/MEDIA_CENTER.md).

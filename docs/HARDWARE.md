@@ -41,7 +41,17 @@ Install these libraries through Arduino IDE Library Manager:
 
 Select an ESP32 board profile matching ESP32-WROOM-32. The current code targets a 4 MB flash configuration where supported by the selected board profile; verify the exact board option before uploading.
 
-## Speaker and connectivity\n\n- The user already has a separate 3 W speaker; do not add a speaker purchase to the parts list.\n- The amplifier/control GPIO is not yet recorded. Firmware currently stores the audio enabled/disabled preference but does not claim to electrically mute the amplifier.\n- Web configuration uses the ESP32's built-in Wi-Fi in SoftAP mode; no additional Wi-Fi module is required.\n- OTA firmware upload requires a partition layout with OTA slots.\n\n## Touch calibration
+## Speaker and audio output
+
+- The user already has a separate 3 W speaker; do not add a speaker purchase to the parts list.
+- The CYD speaker connector (P4, 2-pin) is routed through the onboard SC8002B amplifier. The amplifier input is connected to ESP32 GPIO26, the internal DAC2 output.
+- On the original ESP32, I2S DAC left-channel output maps to DAC2 / GPIO26. The firmware enables `I2S_DAC_CHANNEL_LEFT_EN` and `I2S_CHANNEL_FMT_ONLY_LEFT`; GPIO25 is not enabled.
+- `AudioManager` applies 0–100% software gain to signed mono PCM16 samples before converting them to the internal 8-bit DAC stream. Mute outputs the DAC midpoint for incoming samples.
+- No external amplifier module or extra GPIO wiring is intended. Confirm the speaker's electrical rating matches the board amplifier before prolonged high-volume use.
+- Web configuration uses the ESP32's built-in Wi-Fi in SoftAP mode; no additional Wi-Fi module is required.
+- OTA firmware upload requires a partition layout with OTA slots.
+
+## Touch calibration
 
 The initial XPT2046 driver uses approximate raw calibration bounds (250–3850) and a landscape axis mapping. Touch coordinates must be checked on the actual board; adjust `kRawMinX`, `kRawMaxX`, `kRawMinY`, and `kRawMaxY` in `src/input/xpt2046_driver.h` if needed.
 

@@ -70,6 +70,14 @@ void loop() {
   if (displayReady) {
     screenManager.update();
 
+    if (touchReady) {
+      const TouchPoint touch = touchDriver.read();
+      if (touch.pressed && !previousTouchPressed) {
+        Serial.printf("[INPUT] Touch: x=%u y=%u\\n", touch.x, touch.y);
+      }
+      previousTouchPressed = touch.pressed;
+    }
+
     if (screenManager.currentScreen() == &bootScreen &&
         millis() - bootScreenStartedAt >= kBootScreenDurationMs) {
       screenManager.setScreen(homeScreen);

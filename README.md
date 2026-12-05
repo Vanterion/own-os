@@ -22,7 +22,7 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [ ] Verify firmware build, OTA partition layout, and display output on the physical board
 - [ ] Add interactive navigation and applications
 
-> **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch and navigation are not implemented yet.
+> **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch-down coordinates are logged for calibration, but tap navigation is not implemented yet.
 
 ## Hardware
 
@@ -70,7 +70,7 @@ own-os/
 │   │   ├── display_driver.h
 │   │   ├── display_manager.cpp / .h
 │   │   └── ili9341_driver.cpp / .h
-│   ├── system/
+│   ├── input/\n│   │   ├── touch_driver.h\n│   │   └── xpt2046_driver.cpp / .h\n│   ├── network/\n│   │   └── web_config_service.cpp / .h\n│   ├── system/
 │   └── ui/
 │       ├── boot_screen.cpp / .h
 │       ├── home_screen.cpp / .h

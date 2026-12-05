@@ -28,9 +28,9 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [ ] Verify touch calibration and coordinate mapping on the physical board
 - [ ] Verify firmware build, OTA partition layout, and display output on the physical board
 - [ ] Add interactive navigation and applications
-- [x] Add local microSD media upload/list/delete routes and iPhone-friendly portal (source implemented; hardware validation pending)
+- [x] Add streamed image/video upload, paginated media browser, download and HTTP Range streaming routes (source implemented; hardware validation pending)
 
-> **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch-down coordinates are logged for calibration, but tap navigation is not implemented yet.
+> **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch-down coordinates are logged for calibration, but tap navigation is not implemented yet. The latest firmware hardening changes still require a fresh build and physical testing.
 
 ## Hardware
 
@@ -116,7 +116,7 @@ The local Media Transfer feature accepts supported image and video files from a 
 - SD storage uses the common CYD pins CS 5, SCK 18, MISO 19, MOSI 23.
 - Touch input uses software SPI so the VSPI peripheral can be reserved for the SD card.
 - Supported upload extensions: JPG/JPEG, PNG, BMP, GIF, MP4, MOV, M4V.
-- Uploads are streamed in small chunks; the complete media file is never buffered in ESP32 RAM.
+- Uploads and downloads are streamed in small chunks; video download supports HTTP byte ranges for browser seeking without buffering whole files in ESP32 RAM.\n- File listing is paginated (up to 40 entries per request); uploads can be cancelled and incomplete files are removed.
 - Files are stored under `/VANTERION/MEDIA/IMAGES` and `/VANTERION/MEDIA/VIDEOS`.
 
-See [Media Transfer Design](docs/MEDIA_TRANSFER.md). Source implementation is committed but must still pass GitHub Actions compilation and physical SD/hotspot tests.
+See [Media Transfer Design](docs/MEDIA_TRANSFER.md). Source implementation is committed. The previous source revision compiled successfully; the latest hardening revision must pass a fresh GitHub Actions build and physical SD/hotspot tests.

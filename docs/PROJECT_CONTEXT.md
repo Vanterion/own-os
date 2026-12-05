@@ -17,7 +17,7 @@ Read this file and the current repository before continuing project work.
 - User's supplied product listing identifies the 2.8-inch TFT controller as **ILI9341**, resolution 240×320 (landscape orientation 320×240).
 - ESP32-WROOM-32 family; listing claims dual-core up to 240 MHz and 520 KB SRAM.
 - Common onboard display map used by the current driver: SCK 14, MISO 12, MOSI 13, CS 15, DC 2, backlight 21, reset tied to EN.
-- XPT2046 touch map used by the current driver: CLK 25, MOSI 32, MISO 39, CS 33, IRQ 36. Initial calibration bounds are approximate and need physical verification.
+- XPT2046 touch map used by the current driver: CLK 25, MOSI 32, MISO 39, CS 33, IRQ 36. The current driver uses software SPI so hardware VSPI is free for the SD slot. Initial calibration bounds are approximate and need physical verification.
 - Board revisions/display batches may differ. The current driver targets the ILI9341 version stated by the user's listing.
 - No external wiring is needed for the built-in TFT.
 
@@ -47,7 +47,7 @@ Read this file and the current repository before continuing project work.
 - First GitHub Actions run (`47507924949`) failed before compilation because Arduino CLI expected the sketch folder's main file to match the folder name (`own-os.ino`), while the actual sketch is `VANTERION_OS.ino`. The workflow is being corrected to stage the sketch under `.ci/VANTERION_OS/`; the next run must verify actual compilation and Release publication.
 
 ### Network and web configuration
-- `WebConfigService`: starts a password-protected local Wi-Fi AP with a Basic Auth web portal at `http://192.168.4.1`.
+- `WebConfigService`: starts a password-protected local Wi-Fi AP plus optional STA connection with a Basic Auth web portal at `http://192.168.4.1`.
 - AP SSID is `VANTERION-SETUP-XXXXXX`; a random 20-character password is stored in Preferences and printed to Serial at boot.
 - Web portal provides status, volume slider (0–100%), mute toggle, a user-triggered short test tone, and `.bin` firmware uploads through ESP32 `Update`. Audio settings are persisted through AudioManager.
 - OTA requires an OTA-capable partition scheme and has not been tested. The authenticated portal exposes volume (0–100%), mute and a short test tone through AudioManager; physical speaker output has not been tested.
@@ -82,7 +82,7 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 - No USB flash or physical display test yet.
 - Touch controller driver is implemented, but calibration is not physically verified.
 - Home screen is static; touch-down coordinates are logged but no touch navigation is connected.
-- Wi-Fi AP web configuration and OTA upload source are implemented but not compiled or tested. Wi-Fi client configuration, Bluetooth, SD card and application manager are not implemented.
+- Wi-Fi AP+STA web configuration and OTA upload source are implemented. Local microSD media transfer is implemented in source but its latest hardening changes still need compilation and physical testing. Bluetooth and application manager are not implemented.
 - Exact PCB revision, flash and PSRAM remain unverified.
 
 ## Next steps
@@ -122,3 +122,24 @@ The current direction supersedes the earlier LittleFS + microSD and Cloudflare R
 - Do not claim build success or hardware operation until logs/tests confirm it.
 
 See `docs/MEDIA_TRANSFER.md` for the current design. The older `docs/MEDIA_CENTER.md` is now a superseded note.
+
+
+## Latest stability and media-transfer hardening (2026-12-05)
+
+Latest code revision: `a25be63a25d48382714b127a1a87a5a3c575e823` plus the follow-up UI pagination blob awaiting commit at the time of this note.
+
+Changes in the current hardening pass:
+- Reduced SD SPI clock to 4 MHz for broader card compatibility.
+- Added safe SD reinitialization and periodic retry when the card is absent/unavailable.
+- Added strict media-path validation for reads and deletes, including matching image/video directories to the extension.
+- Added paginated file listing (40 items maximum per response).
+- Added authenticated streamed file download/open with single-range HTTP support for video seeking.
+- Added browser upload cancellation and refreshable device status.
+- Added STA connection transition handling to avoid attempting mDNS startup on every main-loop iteration.
+- Disabled Wi-Fi modem sleep while the transfer portal is active to favor sustained transfer stability.
+
+Still not verified:
+- The previous revision `01de4e8` compiled and published successfully in Actions run `47510268521`.
+- The latest hardening source revision and final UI follow-up must pass a fresh Actions build.
+- No physical SD card, long video upload, range playback, hotspot routing, mDNS, or touch test has been run.
+- No software change can remove physical ESP32 RAM, SD speed, Wi-Fi throughput, card format, or board-revision constraints.

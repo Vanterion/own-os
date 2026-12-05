@@ -1,34 +1,32 @@
 # VANTERION Media Transfer
 
-Status: first implementation pass committed to source; hardware validation is still required.
+Status: source implementation and hardening are committed; latest hardening build and physical validation are pending.
 
-## Goal
+## Goal and data path
 
-Upload image and video files from an iPhone browser to the microSD card installed in the ESP32-2432S028 CYD. Files are stored locally on the board. No Cloudflare R2, Worker, remote media library, or second ESP32 board is part of this feature.
-
-## Data path
+Upload image and video files from an iPhone browser to the microSD card installed in the ESP32-2432S028 CYD. Files are stored locally. No Cloudflare R2, Worker, remote media library, or second ESP32 board is required.
 
 ```text
 iPhone Safari
   | HTTP over local Wi-Fi
   v
 ESP32-2432S028 (VANTERION OS)
-  | existing authenticated WebConfigService
-  | streamed HTTPUpload chunks
+  | authenticated WebConfigService
+  | multipart upload chunks / streamed HTTP reads
   v
 microSD card
 ```
 
-The ESP32 receives the WebServer upload callback in small chunks and writes each chunk directly to the card. It does not allocate a buffer for the entire video.
+The ESP32 never buffers an entire video in RAM. Upload and download data move in bounded chunks.
 
 ## Network setup
 
-- The ESP32 runs its existing password-protected setup access point and also supports Wi-Fi Station mode.
-- The setup page accepts the iPhone Personal Hotspot SSID and password. Credentials are stored in NVS/Preferences.
-- The ESP32 attempts to join the saved 2.4 GHz Wi-Fi network while retaining its setup AP.
-- After the iPhone hotspot is enabled and the ESP32 joins it, use `http://vanterion.local` where iOS mDNS resolution permits. The STA IP is printed to Serial Monitor.
+- The device keeps its password-protected setup access point available and can also join a saved 2.4 GHz Wi-Fi network such as an iPhone Personal Hotspot.
+- Configure the hotspot SSID/password from the authenticated setup portal at `http://192.168.4.1`.
+- The portal status panel refreshes periodically and displays the STA IP when connected. Use that numeric IP if iOS does not resolve `http://vanterion.local`.
+- mDNS hostname: `vanterion.local` when the network supports multicast DNS.
+- If the hotspot route is unavailable, reconnect the iPhone directly to the VANTERION setup AP and use `http://192.168.4.1`. Local uploads do not require internet access.
 - ESP32 Wi-Fi is 2.4 GHz only. On iPhone, enable Personal Hotspot and, if needed, Maximize Compatibility.
-- Initial credential setup requires the phone to connect to the VANTERION setup AP first. Then save the hotspot credentials, switch the iPhone to Personal Hotspot, and open the device through its local hotspot network.
 
 ## SD hardware
 
@@ -38,48 +36,51 @@ Common ESP32-2432S028 CYD microSD SPI mapping:
 - MISO: GPIO19
 - MOSI: GPIO23
 
-The SD card uses VSPI. The XPT2046 touch driver has been changed to software SPI on GPIO25/32/39/33 so the hardware VSPI peripheral can be assigned to microSD. The display remains on HSPI (GPIO14/12/13/15).
+The SD card uses hardware VSPI. XPT2046 touch uses software SPI on GPIO25/32/39/33/36 so it does not claim the VSPI peripheral. The TFT remains on HSPI (GPIO14/12/13/15).
 
-**Important:** CYD clones and PCB revisions exist. Confirm the exact board revision and SD pin mapping before relying on these defaults. Do not format the card automatically if mount fails.
+**Important:** CYD clones and PCB revisions exist. Confirm the exact PCB revision and SD pin mapping before relying on these defaults. Never auto-format a card when mounting fails.
 
-## Filesystem layout
+## Filesystem and formats
 
 ```text
 /VANTERION/MEDIA/IMAGES/
 /VANTERION/MEDIA/VIDEOS/
 ```
 
-Supported upload extensions in this first pass:
+Allowed extensions:
 - Images: JPG, JPEG, PNG, BMP, GIF
 - Videos: MP4, MOV, M4V
 
-The firmware stores files only. Video decoding/playback on the ESP32 is a separate feature and is not included here.
+The firmware stores files; it does not decode video on the ESP32. Video playback is provided by the phone/browser through the authenticated HTTP download route where the browser supports the codec.
 
-## Web functions
+## Web API
 
-- Storage status (total, used, free bytes)
-- Upload with browser progress
-- File list (first 40 files)
-- Delete a saved file
-- Existing audio settings and firmware upload remain in the same portal
+- `GET /api/media/status`: card readiness and capacity.
+- `GET /api/media/list?offset=0&limit=40`: paginated listing; page size is bounded to 40.
+- `POST /api/media/upload`: multipart upload; progress and cancel controls in the browser.
+- `GET /api/media/download?path=...`: inline stream; supports one HTTP byte range for seeking.
+- `GET /api/media/download?download=1&path=...`: attachment download.
+- `POST /api/media/delete`: delete one validated media path.
+- Existing audio settings, Wi-Fi settings and firmware update routes remain in the same authenticated portal.
 
-The web portal remains protected by HTTP Basic Authentication. The portal password is generated once, saved in NVS, and printed to Serial Monitor. Do not expose the portal on an untrusted network.
+## Reliability and security
 
-## Reliability and safety
+- HTTP Basic Authentication is required for portal/API routes.
+- Uploads are streamed in WebServer multipart chunks; no full-file RAM allocation.
+- Downloads are streamed in 1 KiB blocks and support a single byte range. Multiple ranges are rejected.
+- Upload can be cancelled; aborted or failed partial files are removed.
+- A 32 KiB free-space reserve is retained; the card is never intentionally filled completely.
+- File names are reduced to a safe ASCII subset; read/delete paths are restricted to the two media folders and extension allowlist.
+- Duplicate file names get a numeric suffix.
+- File list is paginated to keep response size bounded.
+- If the card is absent at boot, portal startup continues and the firmware retries mounting periodically.
+- Only one upload is active at a time because the Arduino WebServer processes requests synchronously.
 
-- No full-file buffering in ESP32 RAM.
-- Writes are streamed in WebServer upload chunks.
-- A partial file is removed after an upload abort or write failure.
-- A 32 KiB reserve is retained to reduce the chance of filling the filesystem completely.
-- File names are reduced to a safe ASCII subset; directories are selected by extension and client paths are never used directly.
-- Only one upload can be active at a time.
-- The SD card is not auto-formatted.
-- Use a reputable, FAT32-formatted microSD card for the initial test. Safely stop uploads before removing the card.
+## Known constraints / not yet verified
 
-## Not yet verified
-
-- Exact physical PCB revision and onboard SD pin mapping.
-- microSD mount and sustained write speed on the user's board/card.
-- iPhone Personal Hotspot local access and mDNS behavior.
-- Uploads of large real-world video files.
-- Firmware compilation and physical device operation.
+- The exact physical PCB revision and SD pin mapping still need confirmation.
+- FAT32 file-size limits apply; actual capacity depends on the card and filesystem.
+- Sustained write speed depends on the microSD card, bus, Wi-Fi signal, and power stability.
+- iPhone Personal Hotspot routing and mDNS behavior vary; numeric STA IP or the direct setup AP is the fallback.
+- The latest hardening revision needs a fresh Arduino CLI/GitHub Actions compile.
+- No physical test yet confirms SD mount, long uploads, range seeking, touch behavior, or iPhone browser compatibility.

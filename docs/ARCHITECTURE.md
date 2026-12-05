@@ -17,12 +17,12 @@
 - `ILI9341Driver`: concrete onboard TFT driver for the common ESP32-2432S028 CYD mapping.
 - `DisplayManager`: driver attachment, initialization, status and guarded drawing.
 - `TouchDriver`: hardware-independent touch input interface.
-- `XPT2046Driver`: onboard touch controller driver on a separate VSPI bus; reports screen coordinates to the main loop.
+- `XPT2046Driver`: onboard touch controller driver using software SPI so VSPI remains available for the microSD slot; reports screen coordinates to the main loop.
 - `Screen`: UI lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
 - `ScreenManager`: switches screens and forwards update/render calls; screen objects remain owned by the application.
 - `BootScreen` and `HomeScreen`: startup and static home renderers.
-- `WebConfigService`: authenticated AP+STA setup portal, iPhone hotspot provisioning, device/audio status, firmware update, and streamed local media upload/list/delete routes.
-- `SDMediaStorage`: onboard microSD mount, safe media paths, chunked file writes, storage status, listing, and deletion.
+- `WebConfigService`: authenticated AP+STA setup portal, iPhone hotspot provisioning, device/audio status, firmware update, and streamed local media upload, paginated list, HTTP Range download, and delete routes.
+- `SDMediaStorage`: onboard microSD mount/retry, safe media paths, chunked file writes, storage status, paginated listing, streamed reads, and deletion.
 
 ## Startup flow
 
@@ -75,7 +75,7 @@ The concrete display/touch/audio drivers and startup integration are source-code
 
 ## Local Media Transfer
 
-The local Media Transfer feature runs inside the existing `WebConfigService` on port 80. The browser uploads media using the WebServer multipart upload callback; each incoming chunk is written directly to the microSD card through `SDMediaStorage`. The firmware does not buffer whole files in RAM.
+The local Media Transfer feature runs inside the existing `WebConfigService` on port 80. The browser uploads media using the WebServer multipart upload callback; each incoming chunk is written directly to the microSD card through `SDMediaStorage`. The firmware does not buffer whole files in RAM. The browser can open or download saved files; the download route streams fixed-size chunks and supports a single HTTP byte range for video seeking.
 
 The common CYD SD slot uses VSPI with CS 5, SCK 18, MISO 19, and MOSI 23. Because the existing XPT2046 driver had assigned VSPI to a different set of pins, touch input now uses bit-banged SPI on GPIO25/32/39/33, leaving the hardware VSPI peripheral for the SD card. The TFT remains on HSPI.
 
@@ -85,7 +85,7 @@ Storage paths:
 - `/VANTERION/MEDIA/IMAGES`
 - `/VANTERION/MEDIA/VIDEOS`
 
-Only allowlisted extensions are accepted. Filenames are sanitized, duplicate names receive a suffix, writes are streamed, incomplete uploads are removed, and a small free-space reserve is retained. microSD mount failure does not block OS startup and the card is never auto-formatted.
+Only allowlisted extensions are accepted. Filenames and read/delete paths are validated, duplicate names receive a suffix, writes and reads are streamed, incomplete uploads are removed, listing is paginated at 40 files per page, and a small free-space reserve is retained. The portal can retry mounting a missing SD card while running. microSD mount failure does not block OS startup and the card is never auto-formatted.
 
 This is source implementation only. Compile, exact board revision, SD mounting, sustained writes, iPhone hotspot routing/mDNS, and large-file uploads remain to be physically verified. See [MEDIA_TRANSFER.md](MEDIA_TRANSFER.md).
 

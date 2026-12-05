@@ -69,10 +69,10 @@ progress{width:100%;height:12px;accent-color:#8b75ff}
   <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/bmp,image/gif,video/mp4,video/quicktime,video/x-m4v" required>
   <p><button id="uploadButton" type="submit">Upload to microSD</button></p>
  </form>
- <progress id="progress" value="0" max="100" hidden></progress>
+ <progress id="progress" value="0" max="100" hidden></progress><button class="secondary" id="cancelUpload" type="button" hidden>Cancel upload</button>
  <p id="uploadResult" class="hint" aria-live="polite"></p>
  <div class="row"><strong>Saved files</strong><button class="secondary" id="refreshFiles" type="button">Refresh</button></div>
- <div id="files" class="hint">No files loaded.</div>
+ <div id="files" class="hint">No files loaded.</div><p><button class="secondary" id="loadMore" type="button" hidden>Load more files</button></p>
 </section>
 
 <section class="card">
@@ -91,7 +91,7 @@ async function refresh(){
   audioEnabled=d.audioEnabled;document.querySelector('#audio').textContent=audioEnabled?'Sound ON':'Sound OFF';
   document.querySelector('#volume').value=d.volume;document.querySelector('#volumeValue').textContent=d.volume+'%';
   document.querySelector('#version').textContent=d.version;
-  document.querySelector('#status').textContent='Uptime: '+d.uptime+' s\nFree heap: '+d.freeHeap+' bytes\nWi-Fi STA: '+(d.staConnected?'Connected':'Not connected')+'\nDevice address: '+(d.staConnected?d.staIP:'vanterion.local');
+  document.querySelector('#status').textContent='Uptime: '+d.uptime+' s\nFree heap: '+d.freeHeap+' bytes\nWi-Fi STA: '+(d.staConnected?'Connected':'Not connected')+'\nSTA address: '+(d.staConnected?('http://'+d.staIP):'Not connected')+'\nSetup AP: http://192.168.4.1;
   const s=d.sd;document.querySelector('#sdState').textContent=s.ready?'READY':'NOT READY';
   document.querySelector('#sdSummary').textContent=s.ready?'Used '+formatBytes(s.usedBytes)+' · Free '+formatBytes(s.freeBytes)+' · Total '+formatBytes(s.totalBytes):'Insert a microSD card and restart the device.';
  }catch(e){document.querySelector('#status').textContent='Unable to read device status.'}
@@ -103,16 +103,20 @@ document.querySelector('#networkForm').onsubmit=async e=>{
  e.preventDefault();const b=document.querySelector('#networkResult');b.textContent='Saving Wi-Fi settings…';
  const body=new URLSearchParams({ssid:document.querySelector('#ssid').value.trim(),password:document.querySelector('#wifiPassword').value});
  try{const r=await fetch('/api/network',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
- b.textContent=r.ok?'Saved. Turn on iPhone Personal Hotspot. Wait for the device to connect, then open http://vanterion.local.':await r.text();}
+ b.textContent=r.ok?'Saved. Enable iPhone Personal Hotspot. The device IP will appear above; use it if vanterion.local does not open.':await r.text();}
  catch(err){b.textContent='Could not save Wi-Fi settings.'}
 };
-async function refreshFiles(){
- const box=document.querySelector('#files');box.textContent='Loading…';
+let fileOffset=0,fileTotal=0;
+async function refreshFiles(reset=true){
+ const box=document.querySelector('#files'),more=document.querySelector('#loadMore');
+ if(reset){fileOffset=0;box.textContent='Loading…';}
  try{
-  const r=await fetch('/api/media/list');if(!r.ok)throw Error(await r.text());const d=await r.json();
-  if(!d.ready){box.textContent='microSD is not ready.';return;}
-  box.innerHTML='';
-  if(!d.files.length){box.textContent='No media files yet.';return;}
+  const r=await fetch('/api/media/list?offset='+fileOffset+'&limit=40');
+  if(!r.ok)throw Error(await r.text());const d=await r.json();
+  if(!d.ready){box.textContent='microSD is not ready.';more.hidden=true;return;}
+  if(reset)box.innerHTML='';
+  fileTotal=d.total;
+  if(reset&&!d.files.length){box.textContent='No media files yet.';more.hidden=true;return;}
   d.files.forEach(f=>{
    const row=document.createElement('div');row.className='file';
    const icon=document.createElement('span');icon.textContent=f.kind==='video'?'▶':'▧';
@@ -120,22 +124,28 @@ async function refreshFiles(){
    const name=document.createElement('div');name.className='name';name.textContent=f.name;
    const size=document.createElement('small');size.textContent=f.kind.toUpperCase()+' · '+formatBytes(f.size);
    meta.append(name,size);
+   const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='5px';
+   const open=document.createElement('a');open.textContent='Open';open.href='/api/media/download?path='+encodeURIComponent(f.path);open.target='_blank';open.rel='noopener';open.style.color='#b9aaff';
+   const download=document.createElement('a');download.textContent='Save';download.href='/api/media/download?download=1&path='+encodeURIComponent(f.path);download.style.color='#b9aaff';
    const del=document.createElement('button');del.className='danger';del.textContent='Delete';
-   del.onclick=async()=>{if(!confirm('Delete '+f.name+'?'))return;const body=new URLSearchParams({path:f.path});const response=await fetch('/api/media/delete',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});if(response.ok)refreshFiles();else alert(await response.text());};
-   row.append(icon,meta,del);box.append(row);
+   del.onclick=async()=>{if(!confirm('Delete '+f.name+'?'))return;const body=new URLSearchParams({path:f.path});const response=await fetch('/api/media/delete',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});if(response.ok)refreshFiles(true);else alert(await response.text());};
+   actions.append(open,download,del);row.append(icon,meta,actions);box.append(row);
   });
- }catch(e){box.textContent='Unable to load files.'}
+  fileOffset+=d.files.length;
+  more.hidden=fileOffset>=fileTotal;
+ }catch(e){box.textContent='Unable to load files.';more.hidden=true;}
 }
-document.querySelector('#refreshFiles').onclick=refreshFiles;
+document.querySelector('#refreshFiles').onclick=()=>refreshFiles(true);
+document.querySelector('#loadMore').onclick=()=>refreshFiles(false);
 document.querySelector('#mediaUpload').onsubmit=e=>{
  e.preventDefault();const file=document.querySelector('#mediaFile').files[0];if(!file)return;
  const progress=document.querySelector('#progress'),result=document.querySelector('#uploadResult'),button=document.querySelector('#uploadButton');
- const data=new FormData();data.append('media',file,file.name);const xhr=new XMLHttpRequest();
- button.disabled=true;progress.hidden=false;progress.value=0;result.textContent='Uploading '+file.name+'…';
+ const data=new FormData();data.append('media',file,file.name);const xhr=new XMLHttpRequest();window.activeUpload=xhr;
+ button.disabled=true;document.querySelector('#cancelUpload').hidden=false;progress.hidden=false;progress.value=0;result.textContent='Uploading '+file.name+'…';
  xhr.upload.onprogress=event=>{if(event.lengthComputable)progress.value=Math.round(event.loaded/event.total*100);};
- xhr.onload=()=>{button.disabled=false;try{const d=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300){result.textContent='Saved: '+d.path;progress.value=100;document.querySelector('#mediaFile').value='';refresh();}else result.textContent=d.error||xhr.responseText;}catch(e){result.textContent=xhr.responseText||'Upload failed.';}};
- xhr.onerror=()=>{button.disabled=false;result.textContent='Network error. Check the connection and the SD card.';};
- xhr.onabort=()=>{button.disabled=false;result.textContent='Upload cancelled.';};
+ xhr.onload=()=>{button.disabled=false;document.querySelector('#cancelUpload').hidden=true;try{const d=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300){result.textContent='Saved: '+d.path;progress.value=100;document.querySelector('#mediaFile').value='';refreshFiles(true);refresh();}else result.textContent=d.error||xhr.responseText;}catch(e){result.textContent=xhr.responseText||'Upload failed.';}};
+ xhr.onerror=()=>{button.disabled=false;document.querySelector('#cancelUpload').hidden=true;result.textContent='Network error. Check the connection and the SD card.';};
+ xhr.onabort=()=>{button.disabled=false;document.querySelector('#cancelUpload').hidden=true;result.textContent='Upload cancelled. Incomplete data will be removed.';};
  xhr.open('POST','/api/media/upload');xhr.send(data);
 };
 document.querySelector('#firmwareUpload').onsubmit=async e=>{
@@ -144,7 +154,7 @@ document.querySelector('#firmwareUpload').onsubmit=async e=>{
  try{const r=await fetch('/update',{method:'POST',body:data});b.textContent=await r.text();}
  catch(err){b.textContent='Connection lost. The device may be restarting.'}
 };
-refresh();refreshFiles();
+document.querySelector('#cancelUpload').onclick=()=>{if(window.activeUpload)window.activeUpload.abort();};\nrefresh();refreshFiles(true);setInterval(refresh,5000);
 </script>
 </body></html>
 )HTML";
@@ -155,7 +165,8 @@ WebConfigService::WebConfigService(StorageManager& storage, AudioManager& audio)
 
 bool WebConfigService::begin() {
   WiFi.mode(WIFI_AP_STA);
-  WiFi.setAutoReconnect(true);\n  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(true);
+  WiFi.setSleep(false);
 
   const uint64_t mac = ESP.getEfuseMac();
   char suffix[7];
@@ -188,6 +199,8 @@ bool WebConfigService::begin() {
   }
 
   configureRoutes();
+  const char* collectedHeaders[] = {"Range"};
+  server_.collectHeaders(collectedHeaders, 1);
   server_.begin();
 
   if (!mediaStorage_.begin()) {
@@ -240,7 +253,8 @@ void WebConfigService::configureRoutes() {
   server_.on("/api/network", HTTP_POST, [this]() { handleNetworkSetting(); });
   server_.on("/api/media/status", HTTP_GET, [this]() { handleMediaStatus(); });
   server_.on("/api/media/list", HTTP_GET, [this]() { handleMediaList(); });
-  server_.on("/api/media/delete", HTTP_POST, [this]() { handleMediaDelete(); });\n  server_.on("/api/media/download", HTTP_GET, [this]() { handleMediaDownload(); });
+  server_.on("/api/media/delete", HTTP_POST, [this]() { handleMediaDelete(); });
+  server_.on("/api/media/download", HTTP_GET, [this]() { handleMediaDownload(); });
   server_.on("/api/media/upload", HTTP_POST,
     [this]() { handleMediaUpload(); },
     [this]() { handleMediaUploadData(); });

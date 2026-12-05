@@ -4,7 +4,6 @@
 #include <Update.h>
 
 namespace {
-constexpr char kAudioEnabledKey[] = "audio_on";
 constexpr uint16_t kWebPort = 80;
 
 const char kIndexHtml[] PROGMEM = R"HTML(
@@ -23,28 +22,64 @@ p,.muted{color:#9b9ba8}.card{background:#15151d;border:1px solid #292936;border-
 button,input{font:inherit;border-radius:10px;padding:12px}
 button{border:0;background:#7357ff;color:white;font-weight:700}
 input[type=file]{max-width:100%;background:#22222c}
+input[type=range]{width:100%;padding:10px 0;accent-color:#8b75ff}
 small{color:#9b9ba8}#status{white-space:pre-wrap}
 </style>
 </head>
 <body>
 <header><h1>VANTERION OS</h1><div class="muted">LOCAL DEVICE CONFIGURATION</div></header>
 <section class="card"><div class="row"><strong>Device status</strong><small id="version">Loading…</small></div><p id="status">Reading device information…</p></section>
-<section class="card"><div class="row"><strong>System audio</strong><button id="audio" type="button">Loading…</button></div><p class="muted">Stores the audio enabled/disabled preference.</p></section>
+<section class="card">
+  <div class="row"><strong>System audio</strong><button id="audio" type="button">Loading…</button></div>
+  <div class="row"><strong>Volume</strong><strong id="volumeValue">70%</strong></div>
+  <input id="volume" type="range" min="0" max="100" step="1" value="70">
+  <p class="muted">Volume is applied in software to PCM audio before output to the onboard amplifier.</p>
+</section>
 <section class="card"><strong>Firmware update</strong><p class="muted">Select a compiled ESP32 firmware .bin file. Keep the device powered during installation.</p>
 <form id="upload"><input name="firmware" type="file" accept=".bin" required><p><button type="submit">Upload &amp; Install</button></p></form><p id="result" class="muted"></p></section>
 <script>
 let audioEnabled=true;
-async function refresh(){try{const r=await fetch('/api/status');if(!r.ok)throw Error('Request failed');const d=await r.json();audioEnabled=d.audioEnabled;document.querySelector('#audio').textContent=audioEnabled?'Sound ON':'Sound OFF';document.querySelector('#version').textContent=d.version;document.querySelector('#status').textContent='Uptime: '+d.uptime+' s\\nFree heap: '+d.freeHeap+' bytes\\nWi-Fi: Setup access point';}catch(e){document.querySelector('#status').textContent='Unable to read device status.'}}
-document.querySelector('#audio').onclick=async()=>{const r=await fetch('/api/audio?enabled='+(audioEnabled?'0':'1'),{method:'POST'});if(r.ok)refresh()};
-document.querySelector('#upload').onsubmit=async e=>{e.preventDefault();const f=e.target.querySelector('input[type=file]').files[0];if(!f)return;const b=document.querySelector('#result');b.textContent='Uploading…';const data=new FormData();data.append('firmware',f);try{const r=await fetch('/update',{method:'POST',body:data});b.textContent=await r.text();}catch(err){b.textContent='Connection lost. The device may be restarting.'}};
+let currentVolume=70;
+async function refresh(){
+  try{
+    const r=await fetch('/api/status');
+    if(!r.ok)throw Error('Request failed');
+    const d=await r.json();
+    audioEnabled=d.audioEnabled;
+    currentVolume=d.volume;
+    document.querySelector('#audio').textContent=audioEnabled?'Sound ON':'Sound OFF';
+    document.querySelector('#volume').value=currentVolume;
+    document.querySelector('#volumeValue').textContent=currentVolume+'%';
+    document.querySelector('#version').textContent=d.version;
+    document.querySelector('#status').textContent='Uptime: '+d.uptime+' s\nFree heap: '+d.freeHeap+' bytes\nWi-Fi: Setup access point';
+  }catch(e){document.querySelector('#status').textContent='Unable to read device status.'}
+}
+document.querySelector('#audio').onclick=async()=>{
+  const r=await fetch('/api/audio?enabled='+(audioEnabled?'0':'1'),{method:'POST'});
+  if(r.ok)refresh();
+};
+document.querySelector('#volume').onchange=async e=>{
+  const value=Number(e.target.value);
+  const r=await fetch('/api/audio?volume='+value,{method:'POST'});
+  if(r.ok){currentVolume=value;document.querySelector('#volumeValue').textContent=value+'%';}
+};
+document.querySelector('#upload').onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target.querySelector('input[type=file]').files[0];
+  if(!f)return;
+  const b=document.querySelector('#result');b.textContent='Uploading…';
+  const data=new FormData();data.append('firmware',f);
+  try{const r=await fetch('/update',{method:'POST',body:data});b.textContent=await r.text();}
+  catch(err){b.textContent='Connection lost. The device may be restarting.'}
+};
 refresh();
 </script>
 </body></html>
 )HTML";
 }
 
-WebConfigService::WebConfigService(StorageManager& storage)
-    : storage_(storage), server_(kWebPort) {}
+WebConfigService::WebConfigService(StorageManager& storage, AudioManager& audio)
+    : storage_(storage), audio_(audio), server_(kWebPort) {}
 
 bool WebConfigService::begin() {
   WiFi.mode(WIFI_AP);
@@ -80,10 +115,7 @@ bool WebConfigService::begin() {
   return true;
 }
 
-void WebConfigService::update() {
-  server_.handleClient();
-}
-
+void WebConfigService::update() { server_.handleClient(); }
 String WebConfigService::accessPointName() const { return apName_; }
 String WebConfigService::accessPointPassword() const { return apPassword_; }
 
@@ -113,27 +145,55 @@ void WebConfigService::handleRoot() {
 
 void WebConfigService::handleStatus() {
   if (!authenticate()) return;
-  const bool audioEnabled = storage_.getBool(kAudioEnabledKey, true);
   const String json = String("{\"version\":\"0.1.0-dev\",\"uptime\":") +
       String(millis() / 1000UL) + ",\"freeHeap\":" +
       String(ESP.getFreeHeap()) + ",\"audioEnabled\":" +
-      (audioEnabled ? "true" : "false") + "}";
+      (audio_.isEnabled() ? "true" : "false") + ",\"volume\":" +
+      String(audio_.volume()) + "}";
   server_.send(200, "application/json", json);
 }
 
 void WebConfigService::handleAudioSetting() {
   if (!authenticate()) return;
-  if (!server_.hasArg("enabled")) {
-    server_.send(400, "text/plain", "Missing enabled parameter");
+
+  if (!server_.hasArg("enabled") && !server_.hasArg("volume")) {
+    server_.send(400, "text/plain", "Missing audio setting");
     return;
   }
-  const bool enabled = server_.arg("enabled") == "1";
-  if (!storage_.putBool(kAudioEnabledKey, enabled)) {
-    server_.send(500, "text/plain", "Unable to save setting");
-    return;
+
+  if (server_.hasArg("enabled")) {
+    const String value = server_.arg("enabled");
+    if (value != "0" && value != "1") {
+      server_.send(400, "text/plain", "enabled must be 0 or 1");
+      return;
+    }
+    if (!audio_.setEnabled(value == "1")) {
+      server_.send(500, "text/plain", "Unable to save audio state");
+      return;
+    }
   }
-  server_.send(200, "application/json",
-               enabled ? "{\"audioEnabled\":true}" : "{\"audioEnabled\":false}");
+
+  if (server_.hasArg("volume")) {
+    const String value = server_.arg("volume");
+    if (value.length() == 0 || value.length() > 3) {
+      server_.send(400, "text/plain", "volume must be between 0 and 100");
+      return;
+    }
+    const long parsed = value.toInt();
+    if (parsed < 0 || parsed > 100 || String(parsed) != value) {
+      server_.send(400, "text/plain", "volume must be between 0 and 100");
+      return;
+    }
+    if (!audio_.setVolume(static_cast<uint8_t>(parsed))) {
+      server_.send(500, "text/plain", "Unable to save volume");
+      return;
+    }
+  }
+
+  const String json = String("{\"audioEnabled\":") +
+      (audio_.isEnabled() ? "true" : "false") + ",\"volume\":" +
+      String(audio_.volume()) + "}";
+  server_.send(200, "application/json", json);
 }
 
 void WebConfigService::handleFirmwareUpload() {

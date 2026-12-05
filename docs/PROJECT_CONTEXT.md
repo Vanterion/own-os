@@ -149,3 +149,11 @@ Still not verified:
 - No iPhone Personal Hotspot routing/mDNS test.
 - No physical verification of SD pin mapping, touch response, or calibration.
 - No software change can remove physical ESP32 RAM, SD speed, Wi-Fi throughput, card format, or board-revision constraints.
+
+
+### Additional power-loss protection (follow-up after 76ffbd9)
+- Uploads now write to a sibling `.part` temporary file rather than exposing the final filename during transfer.
+- On successful flush, the temporary file is renamed to the final media path.
+- Aborted uploads remove the temporary file when the card is available.
+- At mount, stale `.part` files from power loss or card removal are cleaned from the two media folders.
+- This follow-up is committed separately and requires its own fresh compile before release.

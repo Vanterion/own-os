@@ -116,7 +116,8 @@ The local Media Transfer feature accepts supported image and video files from a 
 - SD storage uses the common CYD pins CS 5, SCK 18, MISO 19, MOSI 23.
 - Touch input uses software SPI so the VSPI peripheral can be reserved for the SD card.
 - Supported upload extensions: JPG/JPEG, PNG, BMP, GIF, MP4, MOV, M4V.
-- Uploads and downloads are streamed in small chunks; video download supports HTTP byte ranges for browser seeking without buffering whole files in ESP32 RAM.\n- File listing is paginated (up to 40 entries per request); uploads can be cancelled and incomplete files are removed.
+- Uploads and downloads are streamed in small chunks; video download supports HTTP byte ranges for browser seeking without buffering whole files in ESP32 RAM.
+- Uploads are written to temporary `.part` files and renamed only after successful completion; abandoned temporary files are cleaned at mount.\n- File listing is paginated (up to 40 entries per request); uploads can be cancelled and incomplete files are removed.
 - Files are stored under `/VANTERION/MEDIA/IMAGES` and `/VANTERION/MEDIA/VIDEOS`.
 
 See [Media Transfer Design](docs/MEDIA_TRANSFER.md). Source implementation is committed. The earlier baseline compiled successfully. The current hardening revision is undergoing a fresh GitHub Actions build; physical SD/hotspot tests are still required.

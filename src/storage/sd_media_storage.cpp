@@ -55,8 +55,31 @@ bool SDMediaStorage::ensureDirectories() {
       !SD.mkdir("/VANTERION/MEDIA/IMAGES")) return false;
   if (!SD.exists("/VANTERION/MEDIA/VIDEOS") &&
       !SD.mkdir("/VANTERION/MEDIA/VIDEOS")) return false;
-  return SD.exists("/VANTERION/MEDIA/IMAGES") &&
-         SD.exists("/VANTERION/MEDIA/VIDEOS");
+  const bool directoriesReady = SD.exists("/VANTERION/MEDIA/IMAGES") &&
+                                SD.exists("/VANTERION/MEDIA/VIDEOS");
+  if (directoriesReady) {
+    cleanupTemporaryFiles("/VANTERION/MEDIA/IMAGES");
+    cleanupTemporaryFiles("/VANTERION/MEDIA/VIDEOS");
+  }
+  return directoriesReady;
+}
+
+void SDMediaStorage::cleanupTemporaryFiles(const char* directoryPath) {
+  File directory = SD.open(directoryPath);
+  if (!directory || !directory.isDirectory()) return;
+  File entry = directory.openNextFile();
+  while (entry) {
+    bool removeTemporary = false;
+    String name = String(entry.name());
+    const int slash = name.lastIndexOf('/');
+    if (slash >= 0) name = name.substring(slash + 1);
+    if (!entry.isDirectory() && name.endsWith(".part")) removeTemporary = true;
+    const String fullPath = String(directoryPath) + "/" + name;
+    entry.close();
+    if (removeTemporary) SD.remove(fullPath);
+    entry = directory.openNextFile();
+  }
+  directory.close();
 }
 
 String SDMediaStorage::sanitizeFilename(const String& input) const {
@@ -147,9 +170,15 @@ bool SDMediaStorage::beginUpload(const String& clientFilename, String& storedPat
   const uint64_t used = SD.usedBytes();
   if (total <= used || total - used <= kReserveBytes) return false;
 
-  uploadFile_ = SD.open(path, FILE_WRITE);
-  if (!uploadFile_) return false;
   uploadPath_ = path;
+  uploadTempPath_ = path + ".part";
+  if (SD.exists(uploadTempPath_)) SD.remove(uploadTempPath_);
+  uploadFile_ = SD.open(uploadTempPath_, FILE_WRITE);
+  if (!uploadFile_) {
+    uploadPath_ = "";
+    uploadTempPath_ = "";
+    return false;
+  }
   uploadOpen_ = true;
   storedPath = path;
   return true;
@@ -173,20 +202,26 @@ bool SDMediaStorage::finishUpload() {
   const size_t written = uploadFile_.size();
   uploadFile_.close();
   uploadOpen_ = false;
-  if (written == 0) {
-    if (ready_ && uploadPath_.length()) SD.remove(uploadPath_);
+
+  if (written == 0 || !isReady() || SD.exists(uploadPath_) ||
+      !SD.rename(uploadTempPath_, uploadPath_)) {
+    if (isReady() && uploadTempPath_.length()) SD.remove(uploadTempPath_);
     uploadPath_ = "";
+    uploadTempPath_ = "";
     return false;
   }
+
   uploadPath_ = "";
+  uploadTempPath_ = "";
   return true;
 }
 
 void SDMediaStorage::abortUpload() {
   if (uploadFile_) uploadFile_.close();
-  if (ready_ && uploadPath_.length()) SD.remove(uploadPath_);
+  if (isReady() && uploadTempPath_.length()) SD.remove(uploadTempPath_);
   uploadOpen_ = false;
   uploadPath_ = "";
+  uploadTempPath_ = "";
 }
 
 String SDMediaStorage::statusJson() const {

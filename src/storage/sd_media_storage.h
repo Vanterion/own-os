@@ -36,10 +36,12 @@ class SDMediaStorage {
   SPIClass spi_;
   File uploadFile_;
   String uploadPath_;
+  String uploadTempPath_;
   bool ready_ = false;
   bool uploadOpen_ = false;
 
   bool ensureDirectories();
+  void cleanupTemporaryFiles(const char* directoryPath);
   String sanitizeFilename(const String& input) const;
   bool isAllowedMediaFilename(const String& filename) const;
   bool isImageFilename(const String& filename) const;

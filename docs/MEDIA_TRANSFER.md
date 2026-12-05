@@ -67,6 +67,7 @@ The firmware stores files; it does not decode video on the ESP32. Video playback
 
 - HTTP Basic Authentication is required for portal/API routes.
 - Uploads are streamed in WebServer multipart chunks; no full-file RAM allocation.
+- Data is written to a hidden `.part` temporary file and renamed to the final media name only after a successful flush; temporary leftovers are cleaned when the card mounts.
 - Downloads are streamed in 1 KiB blocks and support a single byte range. Multiple ranges are rejected.
 - Upload can be cancelled; aborted or failed partial files are removed.
 - A 32 KiB free-space reserve is retained; the card is never intentionally filled completely.

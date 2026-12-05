@@ -91,7 +91,7 @@ async function refresh(){
   audioEnabled=d.audioEnabled;document.querySelector('#audio').textContent=audioEnabled?'Sound ON':'Sound OFF';
   document.querySelector('#volume').value=d.volume;document.querySelector('#volumeValue').textContent=d.volume+'%';
   document.querySelector('#version').textContent=d.version;
-  document.querySelector('#status').textContent='Uptime: '+d.uptime+' s\nFree heap: '+d.freeHeap+' bytes\nWi-Fi STA: '+(d.staConnected?'Connected':'Not connected')+'\nSTA address: '+(d.staConnected?('http://'+d.staIP):'Not connected')+'\nSetup AP: http://192.168.4.1;
+  document.querySelector('#status').textContent='Uptime: '+d.uptime+' s\nFree heap: '+d.freeHeap+' bytes\nWi-Fi STA: '+(d.staConnected?'Connected':'Not connected')+'\nSTA address: '+(d.staConnected?('http://'+d.staIP):'Not connected')+'\nSetup AP: http://192.168.4.1';
   const s=d.sd;document.querySelector('#sdState').textContent=s.ready?'READY':'NOT READY';
   document.querySelector('#sdSummary').textContent=s.ready?'Used '+formatBytes(s.usedBytes)+' · Free '+formatBytes(s.freeBytes)+' · Total '+formatBytes(s.totalBytes):'Insert a microSD card and restart the device.';
  }catch(e){document.querySelector('#status').textContent='Unable to read device status.'}
@@ -154,7 +154,8 @@ document.querySelector('#firmwareUpload').onsubmit=async e=>{
  try{const r=await fetch('/update',{method:'POST',body:data});b.textContent=await r.text();}
  catch(err){b.textContent='Connection lost. The device may be restarting.'}
 };
-document.querySelector('#cancelUpload').onclick=()=>{if(window.activeUpload)window.activeUpload.abort();};\nrefresh();refreshFiles(true);setInterval(refresh,5000);
+document.querySelector('#cancelUpload').onclick=()=>{if(window.activeUpload)window.activeUpload.abort();};
+refresh();refreshFiles(true);setInterval(refresh,5000);
 </script>
 </body></html>
 )HTML";

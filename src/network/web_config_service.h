@@ -29,7 +29,7 @@ class WebConfigService {
   String mediaUploadError_;
   String mediaUploadPath_;
   bool mdnsStarted_ = false;
-  bool previousStaConnected_ = false;
+  bool previousStaConnected_ = false;\n  uint32_t lastSdRetryMs_ = 0;
 
   bool authenticate();
   void configureRoutes();
@@ -40,7 +40,7 @@ class WebConfigService {
   void handleNetworkSetting();
   void handleMediaStatus();
   void handleMediaList();
-  void handleMediaDelete();
+  void handleMediaDelete();\n  void handleMediaDownload();
   void handleMediaUpload();
   void handleMediaUploadData();
   void handleFirmwareUpload();

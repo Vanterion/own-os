@@ -155,7 +155,7 @@ WebConfigService::WebConfigService(StorageManager& storage, AudioManager& audio)
 
 bool WebConfigService::begin() {
   WiFi.mode(WIFI_AP_STA);
-  WiFi.setAutoReconnect(true);
+  WiFi.setAutoReconnect(true);\n  WiFi.setSleep(false);
 
   const uint64_t mac = ESP.getEfuseMac();
   char suffix[7];
@@ -205,16 +205,22 @@ bool WebConfigService::begin() {
 void WebConfigService::update() {
   server_.handleClient();
   const bool connected = WiFi.status() == WL_CONNECTED;
-  if (connected && !mdnsStarted_) {
+  if (connected && !previousStaConnected_) {
     mdnsStarted_ = MDNS.begin("vanterion");
     Serial.print("[NET] Wi-Fi connected. Device IP: ");
     Serial.println(WiFi.localIP());
     if (mdnsStarted_) Serial.println("[NET] mDNS: http://vanterion.local");
-  } else if (!connected && mdnsStarted_) {
-    MDNS.end();
+  } else if (!connected && previousStaConnected_) {
+    if (mdnsStarted_) MDNS.end();
     mdnsStarted_ = false;
+    Serial.println("[NET] Wi-Fi station disconnected; setup AP remains available.");
   }
   previousStaConnected_ = connected;
+
+  if (!mediaStorage_.isReady() && millis() - lastSdRetryMs_ >= 5000UL) {
+    lastSdRetryMs_ = millis();
+    mediaStorage_.begin();
+  }
 }
 
 String WebConfigService::accessPointName() const { return apName_; }
@@ -234,7 +240,7 @@ void WebConfigService::configureRoutes() {
   server_.on("/api/network", HTTP_POST, [this]() { handleNetworkSetting(); });
   server_.on("/api/media/status", HTTP_GET, [this]() { handleMediaStatus(); });
   server_.on("/api/media/list", HTTP_GET, [this]() { handleMediaList(); });
-  server_.on("/api/media/delete", HTTP_POST, [this]() { handleMediaDelete(); });
+  server_.on("/api/media/delete", HTTP_POST, [this]() { handleMediaDelete(); });\n  server_.on("/api/media/download", HTTP_GET, [this]() { handleMediaDownload(); });
   server_.on("/api/media/upload", HTTP_POST,
     [this]() { handleMediaUpload(); },
     [this]() { handleMediaUploadData(); });
@@ -348,7 +354,155 @@ void WebConfigService::handleMediaStatus() {
 
 void WebConfigService::handleMediaList() {
   if (!authenticate()) return;
-  server_.send(200, "application/json", mediaStorage_.listJson());
+  uint16_t offset = 0;
+  uint8_t limit = 40;
+  if (server_.hasArg("offset")) {
+    const String value = server_.arg("offset");
+    if (value.length() == 0 || value.length() > 5) {
+      server_.send(400, "application/json", "{\\"error\\":\\"Invalid offset.\\"}");
+      return;
+    }
+    for (size_t i = 0; i < value.length(); ++i) {
+      if (value[i] < '0' || value[i] > '9') {
+        server_.send(400, "application/json", "{\\"error\\":\\"Invalid offset.\\"}");
+        return;
+      }
+    }
+    const uint32_t parsed = static_cast<uint32_t>(value.toInt());
+    if (parsed > 65535UL) {
+      server_.send(400, "application/json", "{\\"error\\":\\"Offset is too large.\\"}");
+      return;
+    }
+    offset = static_cast<uint16_t>(parsed);
+  }
+  if (server_.hasArg("limit")) {
+    const int parsed = server_.arg("limit").toInt();
+    if (parsed < 1 || parsed > 40) {
+      server_.send(400, "application/json", "{\\"error\\":\\"Limit must be 1-40.\\"}");
+      return;
+    }
+    limit = static_cast<uint8_t>(parsed);
+  }
+  server_.send(200, "application/json", mediaStorage_.listJson(offset, limit));
+}
+
+void WebConfigService::handleMediaDownload() {
+  if (!authenticate()) return;
+  const String path = server_.arg("path");
+  File file = mediaStorage_.openRead(path);
+  if (!file) {
+    server_.send(404, "text/plain", "Media file not found.");
+    return;
+  }
+
+  const uint64_t fileSize = file.size();
+  if (fileSize == 0 || fileSize > 0xFFFFFFFFULL) {
+    file.close();
+    server_.send(416, "text/plain", "Unsupported media file size.");
+    return;
+  }
+
+  uint64_t rangeStart = 0;
+  uint64_t rangeEnd = fileSize - 1;
+  bool partial = false;
+  const String range = server_.header("Range");
+  if (range.length()) {
+    if (!range.startsWith("bytes=") || range.indexOf(',') >= 0) {
+      file.close();
+      server_.sendHeader("Content-Range", "bytes */" + String(static_cast<uint32_t>(fileSize)));
+      server_.send(416, "text/plain", "Invalid byte range.");
+      return;
+    }
+    const String spec = range.substring(6);
+    const int dash = spec.indexOf('-');
+    if (dash < 0) {
+      file.close();
+      server_.sendHeader("Content-Range", "bytes */" + String(static_cast<uint32_t>(fileSize)));
+      server_.send(416, "text/plain", "Invalid byte range.");
+      return;
+    }
+    const String first = spec.substring(0, dash);
+    const String last = spec.substring(dash + 1);
+    auto parseNumber = [](const String& value, uint64_t& output) -> bool {
+      if (value.length() == 0) return false;
+      output = 0;
+      for (size_t i = 0; i < value.length(); ++i) {
+        if (value[i] < '0' || value[i] > '9') return false;
+        const uint8_t digit = static_cast<uint8_t>(value[i] - '0');
+        if (output > (0xFFFFFFFFULL - digit) / 10ULL) return false;
+        output = output * 10ULL + digit;
+      }
+      return true;
+    };
+    if (first.length() == 0) {
+      uint64_t suffixLength = 0;
+      if (!parseNumber(last, suffixLength) || suffixLength == 0) {
+        file.close();
+        server_.sendHeader("Content-Range", "bytes */" + String(static_cast<uint32_t>(fileSize)));
+        server_.send(416, "text/plain", "Invalid byte range.");
+        return;
+      }
+      rangeStart = suffixLength >= fileSize ? 0 : fileSize - suffixLength;
+    } else {
+      if (!parseNumber(first, rangeStart)) {
+        file.close();
+        server_.sendHeader("Content-Range", "bytes */" + String(static_cast<uint32_t>(fileSize)));
+        server_.send(416, "text/plain", "Invalid byte range.");
+        return;
+      }
+      if (last.length() && !parseNumber(last, rangeEnd)) {
+        file.close();
+        server_.sendHeader("Content-Range", "bytes */" + String(static_cast<uint32_t>(fileSize)));
+        server_.send(416, "text/plain", "Invalid byte range.");
+        return;
+      }
+    }
+    if (rangeStart >= fileSize || rangeEnd < rangeStart) {
+      file.close();
+      server_.sendHeader("Content-Range", "bytes */" + String(static_cast<uint32_t>(fileSize)));
+      server_.send(416, "text/plain", "Requested range is not satisfiable.");
+      return;
+    }
+    if (rangeEnd >= fileSize) rangeEnd = fileSize - 1;
+    partial = true;
+  }
+
+  if (!file.seek(static_cast<uint32_t>(rangeStart))) {
+    file.close();
+    server_.send(500, "text/plain", "Could not seek media file.");
+    return;
+  }
+
+  const String filename = path.substring(path.lastIndexOf('/') + 1);
+  const bool download = server_.hasArg("download") && server_.arg("download") == "1";
+  server_.sendHeader("Accept-Ranges", "bytes");
+  server_.sendHeader("Cache-Control", "no-store");
+  server_.sendHeader("Content-Disposition",
+      String(download ? "attachment" : "inline") + "; filename=\"" + filename + "\"");
+  const uint64_t contentLength = rangeEnd - rangeStart + 1;
+  if (partial) {
+    server_.sendHeader("Content-Range",
+        "bytes " + String(static_cast<uint32_t>(rangeStart)) + "-" +
+        String(static_cast<uint32_t>(rangeEnd)) + "/" +
+        String(static_cast<uint32_t>(fileSize)));
+  }
+  server_.setContentLength(static_cast<size_t>(contentLength));
+  server_.send(partial ? 206 : 200, mediaStorage_.contentTypeFor(path), "");
+
+  WiFiClient client = server_.client();
+  uint8_t buffer[1024];
+  uint64_t remaining = contentLength;
+  while (remaining && client.connected()) {
+    const size_t wanted = remaining > sizeof(buffer)
+        ? sizeof(buffer) : static_cast<size_t>(remaining);
+    const size_t received = file.read(buffer, wanted);
+    if (received == 0) break;
+    const size_t sent = client.write(buffer, received);
+    if (sent != received) break;
+    remaining -= sent;
+    yield();
+  }
+  file.close();
 }
 
 void WebConfigService::handleMediaDelete() {

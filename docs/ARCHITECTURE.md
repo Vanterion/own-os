@@ -14,7 +14,7 @@
 - `EventManager`: fixed-size queue with eight slots; main-loop use only.
 - `DisplayDriver`: hardware-driver interface.
 - `ILI9341Driver`: concrete onboard TFT driver for the common ESP32-2432S028 CYD mapping.
-- `DisplayManager`: driver attachment, initialization, status and guarded drawing.
+- `DisplayManager`: driver attachment, initialization, status and guarded drawing.\n- `TouchDriver`: hardware-independent touch input interface.\n- `XPT2046Driver`: onboard touch controller driver on a separate VSPI bus; reports screen coordinates to the main loop.
 - `Screen`: UI lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
 - `ScreenManager`: switches screens and forwards update/render calls; screen objects remain owned by the application.
 - `BootScreen` and `HomeScreen`: startup and static home renderers.\n- `WebConfigService`: local Wi-Fi setup AP, HTTP Basic Authentication, device status/audio preference endpoints, and ESP32 Update API upload route.
@@ -44,4 +44,4 @@ ESP32-2432S028 boards may have display-controller variants. If the physical pane
 
 ## Web configuration and firmware update\n\n- The device starts a setup AP with SSID `VANTERION-SETUP-XXXXXX`.\n- A random 20-character portal password is generated once, saved in Preferences and printed to Serial Monitor.\n- Portal URL: `http://192.168.4.1`; HTTP Basic Authentication username: `admin`; password: the generated portal password.\n- `/api/status` reports version, uptime, free heap and saved audio preference.\n- `/api/audio` persists the enabled/disabled preference. The physical 3 W speaker amplifier mute pin is not yet integrated.\n- `/update` accepts an authenticated `.bin` upload through the ESP32 Update API.\n- OTA requires an OTA-capable partition scheme and sufficient free app slot space.\n\n## Validation status
 
-The concrete driver and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.
+The concrete display/touch drivers and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.

@@ -374,18 +374,18 @@ void WebConfigService::handleMediaList() {
   if (server_.hasArg("offset")) {
     const String value = server_.arg("offset");
     if (value.length() == 0 || value.length() > 5) {
-      server_.send(400, "application/json", "{\\"error\\":\\"Invalid offset.\\"}");
+      server_.send(400, "application/json", "{\"error\":\"Invalid offset.\"}");
       return;
     }
     for (size_t i = 0; i < value.length(); ++i) {
       if (value[i] < '0' || value[i] > '9') {
-        server_.send(400, "application/json", "{\\"error\\":\\"Invalid offset.\\"}");
+        server_.send(400, "application/json", "{\"error\":\"Invalid offset.\"}");
         return;
       }
     }
     const uint32_t parsed = static_cast<uint32_t>(value.toInt());
     if (parsed > 65535UL) {
-      server_.send(400, "application/json", "{\\"error\\":\\"Offset is too large.\\"}");
+      server_.send(400, "application/json", "{\"error\":\"Offset is too large.\"}");
       return;
     }
     offset = static_cast<uint16_t>(parsed);
@@ -393,7 +393,7 @@ void WebConfigService::handleMediaList() {
   if (server_.hasArg("limit")) {
     const int parsed = server_.arg("limit").toInt();
     if (parsed < 1 || parsed > 40) {
-      server_.send(400, "application/json", "{\\"error\\":\\"Limit must be 1-40.\\"}");
+      server_.send(400, "application/json", "{\"error\":\"Limit must be 1-40.\"}");
       return;
     }
     limit = static_cast<uint8_t>(parsed);

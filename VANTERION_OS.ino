@@ -35,7 +35,8 @@ void setup() {
   const bool coreReady = systemManager.begin();
   if (!audioManager.begin()) {
     Serial.println("[AUDIO] Audio output unavailable.");
-  }\n  if (!webConfigService.begin()) {
+  }
+  if (!webConfigService.begin()) {
     Serial.println("[WEB] Configuration portal unavailable.");
   }
   if (!coreReady) {

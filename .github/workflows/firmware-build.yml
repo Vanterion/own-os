@@ -7,7 +7,6 @@ on:
     paths-ignore:
       - "README.md"
       - "docs/**"
-      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
@@ -36,13 +35,18 @@ jobs:
           arduino-cli lib install "Adafruit GFX Library"
           arduino-cli lib install "Adafruit ILI9341"
 
+      - name: Prepare Arduino sketch folder
+        run: |
+          mkdir -p .ci/VANTERION_OS build
+          cp VANTERION_OS.ino .ci/VANTERION_OS/
+          cp -R src .ci/VANTERION_OS/src
+
       - name: Compile VANTERION OS
         run: |
-          mkdir -p build
           arduino-cli compile \
             --fqbn esp32:esp32:esp32:PartitionScheme=default \
             --output-dir build \
-            .
+            .ci/VANTERION_OS
 
       - name: Prepare firmware package
         run: |

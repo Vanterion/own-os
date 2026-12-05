@@ -4,6 +4,7 @@
 #include "src/ui/boot_screen.h"
 #include "src/ui/home_screen.h"
 #include "src/ui/screen_manager.h"
+#include "src/network/web_config_service.h"
 
 namespace {
 constexpr uint32_t kBootScreenDurationMs = 1800;
@@ -12,6 +13,7 @@ SystemManager systemManager;
 ILI9341Driver displayDriver;
 DisplayManager displayManager;
 ScreenManager screenManager(displayManager);
+WebConfigService webConfigService(systemManager.storage());
 
 BootScreen bootScreen("0.1.0-dev");
 HomeScreen homeScreen;
@@ -25,6 +27,9 @@ void setup() {
   delay(200);
 
   const bool coreReady = systemManager.begin();
+  if (!webConfigService.begin()) {
+    Serial.println("[WEB] Configuration portal unavailable.");
+  }
   if (!coreReady) {
     Serial.println("[SYSTEM] Warning: one or more services are unavailable.");
   }
@@ -53,6 +58,7 @@ void setup() {
 
 void loop() {
   systemManager.update();
+  webConfigService.update();
 
   if (displayReady) {
     screenManager.update();

@@ -77,3 +77,12 @@ The concrete display/touch/audio drivers and startup integration are source-code
 The selected design uses both LittleFS and microSD. A common media storage interface will isolate filesystem details from HTTP handlers. The existing authenticated WebConfigService should own/register Media API routes so the device does not start a second HTTP server on port 80. The browser handles image decoding and video playback; ESP32 serves files in fixed-size chunks and supports HTTP Range requests for seeking. File listings are paginated, uploads are streamed, and only one media stream is allowed initially. SD mount failure must not block boot; do not auto-format filesystems. See [MEDIA_CENTER.md](MEDIA_CENTER.md) for endpoint contracts, path safety, resource limits, and staged implementation.
 
 This is a design plan only. LittleFS, SD, media APIs, Range streaming, uploads, and the web application are not implemented or tested.
+
+
+## Cloud Media Center (planned)
+
+Cloudflare R2 is the selected primary remote media store. A Cloudflare Worker will host the Media Center web app/API and access a private R2 bucket through a binding. Authenticated browser clients receive short-lived, single-object presigned URLs for direct uploads/downloads, so image/video bytes bypass ESP32 RAM and video playback can use HTTP byte ranges in the browser. R2 signing credentials stay in Worker secrets; the ESP32 stores only a revocable device token in NVS.
+
+The current firmware is SoftAP-only. Cloud connectivity requires adding Wi-Fi STA/AP+STA provisioning and HTTPS/TLS. LittleFS is a bounded local cache/config store; microSD will be a future optional storage adapter/sync source. See [MEDIA_CENTER.md](MEDIA_CENTER.md).
+
+This is design only. No Worker, R2 bucket/binding, CORS, pairing, STA mode, cloud API, or Media Center UI has been implemented or tested.

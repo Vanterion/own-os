@@ -20,6 +20,7 @@ class AudioManager {
   // Writes signed mono PCM16 samples to the onboard DAC.
   // Volume and mute are applied in software before the samples reach GPIO26.
   bool writePcm16(const int16_t* samples, size_t sampleCount);
+  bool playTestTone(uint16_t frequencyHz = 440, uint16_t durationMs = 250);
 
  private:
   StorageManager& storage_;

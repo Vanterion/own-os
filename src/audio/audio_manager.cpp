@@ -1,6 +1,7 @@
 #include "audio_manager.h"
 
 #include <driver/i2s.h>
+#include <math.h>
 
 namespace {
 constexpr char kAudioEnabledKey[] = "audio_on";
@@ -90,6 +91,33 @@ bool AudioManager::writePcm16(const int16_t* samples, size_t sampleCount) {
       return false;
     }
     offset += count;
+  }
+
+  return true;
+}
+
+bool AudioManager::playTestTone(uint16_t frequencyHz, uint16_t durationMs) {
+  if (!ready_ || !enabled_ || frequencyHz == 0 || durationMs == 0) {
+    return false;
+  }
+
+  const size_t totalSamples =
+      (static_cast<size_t>(kSampleRate) * durationMs) / 1000U;
+  int16_t samples[kDacChunkSamples];
+  size_t generated = 0;
+
+  while (generated < totalSamples) {
+    const size_t count = (totalSamples - generated) < kDacChunkSamples
+        ? totalSamples - generated : kDacChunkSamples;
+
+    for (size_t i = 0; i < count; ++i) {
+      const float phase = 2.0f * PI * frequencyHz *
+          static_cast<float>(generated + i) / static_cast<float>(kSampleRate);
+      samples[i] = static_cast<int16_t>(sinf(phase) * 12000.0f);
+    }
+
+    if (!writePcm16(samples, count)) return false;
+    generated += count;
   }
 
   return true;

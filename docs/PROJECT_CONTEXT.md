@@ -72,7 +72,8 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 ## Next steps
 
 1. User installs the two Adafruit libraries and flashes the firmware over USB.
-2. Verify the selected partition scheme has OTA app slots; upload OTA only after initial USB flash.\n3. If compile fails, use the exact compiler output to fix it.
+2. Verify the selected partition scheme has OTA app slots; upload OTA only after initial USB flash.
+3. If compile fails, use the exact compiler output to fix it.
 4. If the screen works, calibrate touch and implement tap navigation.
 5. If the screen stays blank or wrong, verify the panel controller/revision before changing pin definitions.
 6. Update this handoff and related docs after meaningful changes.

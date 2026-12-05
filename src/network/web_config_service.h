@@ -3,11 +3,12 @@
 #include <Arduino.h>
 #include <WebServer.h>
 #include "../system/storage_manager.h"
+#include "../audio/audio_manager.h"
 
 // Local-only setup portal with authenticated firmware upload.
 class WebConfigService {
  public:
-  explicit WebConfigService(StorageManager& storage);
+  WebConfigService(StorageManager& storage, AudioManager& audio);
   bool begin();
   void update();
   String accessPointName() const;
@@ -15,6 +16,7 @@ class WebConfigService {
 
  private:
   StorageManager& storage_;
+  AudioManager& audio_;
   WebServer server_;
   String apName_;
   String apPassword_;

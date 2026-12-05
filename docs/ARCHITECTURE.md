@@ -17,7 +17,7 @@
 - `DisplayManager`: driver attachment, initialization, status and guarded drawing.
 - `Screen`: UI lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
 - `ScreenManager`: switches screens and forwards update/render calls; screen objects remain owned by the application.
-- `BootScreen` and `HomeScreen`: startup and static home renderers.
+- `BootScreen` and `HomeScreen`: startup and static home renderers.\n- `WebConfigService`: local Wi-Fi setup AP, HTTP Basic Authentication, device status/audio preference endpoints, and ESP32 Update API upload route.
 
 ## Startup flow
 
@@ -27,7 +27,7 @@
 4. Enable the built-in backlight.
 5. Render the Boot screen.
 6. After approximately 1.8 seconds, switch to Home.
-7. Continue system and screen updates in the main loop.
+7. Start the local setup access point and authenticated web portal.\n8. Continue system, web-server and screen updates in the main loop.
 
 The current display driver uses the board's internal PCB connections. No external wiring is required. The driver targets the ILI9341 controller specified by the user's product listing.
 
@@ -42,6 +42,6 @@ The current display driver uses the board's internal PCB connections. No externa
 
 ESP32-2432S028 boards may have display-controller variants. If the physical panel does not match ILI9341, the driver must be adjusted to the actual board revision.
 
-## Validation status
+## Web configuration and firmware update\n\n- The device starts a setup AP with SSID `VANTERION-SETUP-XXXXXX`.\n- A random 20-character portal password is generated once, saved in Preferences and printed to Serial Monitor.\n- Portal URL: `http://192.168.4.1`; HTTP Basic Authentication username: `admin`; password: the generated portal password.\n- `/api/status` reports version, uptime, free heap and saved audio preference.\n- `/api/audio` persists the enabled/disabled preference. The physical 3 W speaker amplifier mute pin is not yet integrated.\n- `/update` accepts an authenticated `.bin` upload through the ESP32 Update API.\n- OTA requires an OTA-capable partition scheme and sufficient free app slot space.\n\n## Validation status
 
 The concrete driver and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.

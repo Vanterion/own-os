@@ -43,7 +43,7 @@ The current display driver uses the board's internal PCB connections. No externa
 3. Samples are converted to the ESP32 internal 8-bit DAC format.
 4. I2S0 DAC2 / GPIO26 feeds the board's onboard SC8002B amplifier and P4 speaker connector.
 
-No media decoder or application-level audio source is implemented yet; the output path is a driver foundation.
+No media decoder or application-level audio source is implemented yet; the output path is a driver foundation. The test tone provides a manual hardware-check path.
 
 ## Hardware assumptions
 
@@ -63,6 +63,7 @@ ESP32-2432S028 boards may have display-controller variants. If the physical pane
 - Portal URL: `http://192.168.4.1`; HTTP Basic Authentication username: `admin`; password: the generated portal password.
 - `/api/status` reports version, uptime, free heap, audio enabled state and volume.
 - `/api/audio` updates AudioManager's enabled state and volume (0–100%); both are persisted in Preferences. Software gain is applied when PCM samples are written.
+- `/api/audio/test` plays a short 440 Hz tone through the onboard amplifier when audio is enabled.
 - `/update` accepts an authenticated `.bin` upload through the ESP32 Update API.
 - OTA requires an OTA-capable partition scheme and sufficient free app slot space.
 

@@ -1,6 +1,6 @@
 # VANTERION Media Transfer
 
-Status: source implementation and hardening are committed; latest hardening build and physical validation are pending.
+Status: source implementation and hardening are committed; latest build is pending; physical validation is still required.
 
 ## Goal and data path
 
@@ -82,5 +82,5 @@ The firmware stores files; it does not decode video on the ESP32. Video playback
 - FAT32 file-size limits apply; actual capacity depends on the card and filesystem.
 - Sustained write speed depends on the microSD card, bus, Wi-Fi signal, and power stability.
 - iPhone Personal Hotspot routing and mDNS behavior vary; numeric STA IP or the direct setup AP is the fallback.
-- The latest hardening revision needs a fresh Arduino CLI/GitHub Actions compile.
+- Latest hardening commit: `76ffbd95cabe89757452536e47fdad712d0c3e33`; Actions run `47511428650` must complete successfully before using its Release.
 - No physical test yet confirms SD mount, long uploads, range seeking, touch behavior, or iPhone browser compatibility.

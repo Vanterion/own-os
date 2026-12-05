@@ -126,20 +126,26 @@ See `docs/MEDIA_TRANSFER.md` for the current design. The older `docs/MEDIA_CENTE
 
 ## Latest stability and media-transfer hardening (2026-12-05)
 
-Latest code revision: `a25be63a25d48382714b127a1a87a5a3c575e823` plus the follow-up UI pagination blob awaiting commit at the time of this note.
+Current source commit: `76ffbd95cabe89757452536e47fdad712d0c3e33`.
 
-Changes in the current hardening pass:
+Changes committed:
 - Reduced SD SPI clock to 4 MHz for broader card compatibility.
-- Added safe SD reinitialization and periodic retry when the card is absent/unavailable.
+- Added SD reinitialization and periodic retry when the card is absent/unavailable.
 - Added strict media-path validation for reads and deletes, including matching image/video directories to the extension.
 - Added paginated file listing (40 items maximum per response).
-- Added authenticated streamed file download/open with single-range HTTP support for video seeking.
-- Added browser upload cancellation and refreshable device status.
+- Added authenticated streamed file open/download with single-range HTTP support for browser video seeking.
+- Added browser upload cancellation and periodic device status refresh, including numeric STA IP display.
 - Added STA connection transition handling to avoid attempting mDNS startup on every main-loop iteration.
 - Disabled Wi-Fi modem sleep while the transfer portal is active to favor sustained transfer stability.
 
+Build history and fixes:
+- Baseline commit `01de4e8` compiled and published successfully in Actions run `47510268521`.
+- First hardening attempts exposed source-generation mistakes: literal newline escapes in the web service header and invalid JSON string escaping in the paginated-list handler. These were corrected in later commits.
+- Latest build for commit `76ffbd9` is Actions run `47511428650`; check its result before using the firmware package.
+
 Still not verified:
-- The previous revision `01de4e8` compiled and published successfully in Actions run `47510268521`.
-- The latest hardening source revision and final UI follow-up must pass a fresh Actions build.
-- No physical SD card, long video upload, range playback, hotspot routing, mDNS, or touch test has been run.
+- No physical microSD mount/read/write test.
+- No sustained large-video upload or HTTP Range seeking test.
+- No iPhone Personal Hotspot routing/mDNS test.
+- No physical verification of SD pin mapping, touch response, or calibration.
 - No software change can remove physical ESP32 RAM, SD speed, Wi-Fi throughput, card format, or board-revision constraints.

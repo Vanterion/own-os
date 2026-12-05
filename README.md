@@ -119,4 +119,4 @@ The local Media Transfer feature accepts supported image and video files from a 
 - Uploads and downloads are streamed in small chunks; video download supports HTTP byte ranges for browser seeking without buffering whole files in ESP32 RAM.\n- File listing is paginated (up to 40 entries per request); uploads can be cancelled and incomplete files are removed.
 - Files are stored under `/VANTERION/MEDIA/IMAGES` and `/VANTERION/MEDIA/VIDEOS`.
 
-See [Media Transfer Design](docs/MEDIA_TRANSFER.md). Source implementation is committed. The previous source revision compiled successfully; the latest hardening revision must pass a fresh GitHub Actions build and physical SD/hotspot tests.
+See [Media Transfer Design](docs/MEDIA_TRANSFER.md). Source implementation is committed. The earlier baseline compiled successfully. The current hardening revision is undergoing a fresh GitHub Actions build; physical SD/hotspot tests are still required.

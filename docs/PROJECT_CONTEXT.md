@@ -168,6 +168,6 @@ Still not verified:
 ### Current verified build state (2026-12-05)
 - Commit `16b410e` (atomic temporary-file uploads and cleanup) compiled and published successfully in Actions run `47511744156`.
 - Commit `4d3240f` (version metadata alignment and removal of the unsupported battery threshold) compiled and published successfully in Actions run `47511902899`.
-- Commit `58120d2` pins release tags to the exact source commit with `gh release create --target "$GITHUB_SHA"`. Its Actions run is `47512026682`; check it before treating the provenance fix as verified.
+- Commit `58120d2` pins release tags to the exact source commit with `gh release create --target "$GITHUB_SHA"`. Actions run `47512026682` completed successfully, and tag `build-10` was verified to point to commit `58120d270be81507268f4c3bec2dcdf257080039`.
 - Earlier failed hardening builds were caused by literal newline escapes in a header and over-escaped JSON string literals; both were corrected, and later compilation passed.
 - Build success confirms compilation/package/release workflow only. It does not confirm operation on the physical CYD, SD card, iPhone hotspot, touch panel, or speaker.

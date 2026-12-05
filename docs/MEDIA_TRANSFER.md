@@ -83,5 +83,5 @@ The firmware stores files; it does not decode video on the ESP32. Video playback
 - FAT32 file-size limits apply; actual capacity depends on the card and filesystem.
 - Sustained write speed depends on the microSD card, bus, Wi-Fi signal, and power stability.
 - iPhone Personal Hotspot routing and mDNS behavior vary; numeric STA IP or the direct setup AP is the fallback.
-- Atomic upload recovery and version-aligned firmware source compiled and published in Actions run `47511902899` (build 9). The release-tag provenance fix is being checked in run `47512026682` (build 10).
+- Atomic upload recovery and version-aligned firmware source compiled and published in Actions run `47511902899` (build 9). The release-tag provenance fix passed in run `47512026682` (build 10); tag `build-10` points to the exact build source commit.
 - No physical test yet confirms SD mount, long uploads, range seeking, touch behavior, or iPhone browser compatibility.

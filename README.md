@@ -111,3 +111,8 @@ MIT — see [LICENSE](LICENSE).
 ## Media Center (planned)
 
 The selected design uses both LittleFS and microSD behind a common storage interface. LittleFS is intended for small local assets and metadata; microSD is the primary bulk media store. The browser will display images and play supported video while the ESP32 serves files in bounded chunks with HTTP byte-range support. This is a design specification only; neither filesystem integration nor Media Center routes/UI are implemented yet. See [Media Center Design](docs/MEDIA_CENTER.md).
+
+
+## Cloud Media Center (planned)
+
+The selected design uses a private Cloudflare R2 bucket for remote photo/video storage, accessed through a Cloudflare Worker API. The browser uploads and plays media using short-lived authorized URLs, keeping large media transfers out of ESP32 RAM. LittleFS is reserved for bounded local cache/configuration; microSD can be added later as an optional local storage adapter. The current firmware is SoftAP-only and does not yet have internet Wi-Fi STA mode or Cloudflare integration. No Cloudflare resources have been created. See [Media Center Design](docs/MEDIA_CENTER.md).

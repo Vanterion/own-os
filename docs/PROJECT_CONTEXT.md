@@ -42,7 +42,7 @@ Read this file and the current repository before continuing project work.
 ### Network and web configuration
 - `WebConfigService`: starts a password-protected local Wi-Fi AP with a Basic Auth web portal at `http://192.168.4.1`.
 - AP SSID is `VANTERION-SETUP-XXXXXX`; a random 20-character password is stored in Preferences and printed to Serial at boot.
-- Web portal provides status, stores audio enabled/disabled preference, and accepts `.bin` firmware uploads through ESP32 `Update`.
+- Web portal provides status, volume slider (0–100%), mute toggle, and `.bin` firmware uploads through ESP32 `Update`. Audio settings are persisted through AudioManager.
 - OTA requires an OTA-capable partition scheme and has not been tested. Audio setting is currently stored only; it is not yet connected to the 3 W speaker amplifier mute control.
 
 ### UI
@@ -62,7 +62,7 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 
 ## Not implemented / not verified
 
-- No Arduino compile result yet.
+- No Arduino compile result yet.\n- AudioManager source is committed but not compiled or physically tested; no media source currently feeds PCM samples to it.
 - No USB flash or physical display test yet.
 - Touch controller driver is implemented, but calibration is not physically verified.
 - Home screen is static; touch-down coordinates are logged but no touch navigation is connected.

@@ -44,10 +44,10 @@ Items are marked complete when implemented in source; hardware verification is t
 ## Phase 5 — Connectivity and device management
 - [x] Local Wi-Fi setup access point and password-protected web portal (source implemented)
 - [x] Device status endpoint
-- [x] Persist audio enabled/disabled preference
+- [x] Add AudioManager using onboard I2S DAC2 / GPIO26\n- [x] Add PCM16 software volume scaling and mute\n- [x] Persist audio volume (0–100%) and enabled state\n- [x] Add web portal volume slider and mute control
 - [x] Authenticated `.bin` firmware upload endpoint using ESP32 Update API
 - [ ] Confirm OTA partition table and test firmware update on hardware
-- [ ] Connect audio preference to the existing 3 W speaker amplifier control
+- [ ] Add a media/audio source that feeds PCM16 samples to AudioManager\n- [ ] Verify output, mute and volume levels on the physical 3 W speaker
 - [ ] Add Wi-Fi client/network configuration
 
 ## Phase 6 — Applications

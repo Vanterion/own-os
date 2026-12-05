@@ -17,7 +17,7 @@ Read this file and the current repository before continuing project work.
 - User's supplied product listing identifies the 2.8-inch TFT controller as **ILI9341**, resolution 240×320 (landscape orientation 320×240).
 - ESP32-WROOM-32 family; listing claims dual-core up to 240 MHz and 520 KB SRAM.
 - Common onboard display map used by the current driver: SCK 14, MISO 12, MOSI 13, CS 15, DC 2, backlight 21, reset tied to EN.
-- Common XPT2046 touch map for future use: CLK 25, MOSI 32, MISO 39, CS 33, IRQ 36. Touch is not yet implemented.
+- XPT2046 touch map used by the current driver: CLK 25, MOSI 32, MISO 39, CS 33, IRQ 36. Initial calibration bounds are approximate and need physical verification.
 - Board revisions/display batches may differ. The current driver targets the ILI9341 version stated by the user's listing.
 - No external wiring is needed for the built-in TFT.
 
@@ -53,8 +53,8 @@ Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Mon
 
 - No Arduino compile result yet.
 - No USB flash or physical display test yet.
-- Touch controller driver and calibration not implemented.
-- Home screen is static; no touch navigation.
+- Touch controller driver is implemented, but calibration is not physically verified.
+- Home screen is static; touch-down coordinates are logged but no touch navigation is connected.
 - Wi-Fi/Bluetooth, SD card and application manager are not implemented.
 - Exact PCB revision, flash and PSRAM remain unverified.
 

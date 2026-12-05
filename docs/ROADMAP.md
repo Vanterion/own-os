@@ -55,7 +55,15 @@ Items are marked complete when implemented in source; hardware verification is t
 - [ ] Verify output, mute and volume levels on the physical 3 W speaker
 - [ ] Add Wi-Fi client/network configuration
 
-## Phase 6 — Applications
+## Phase 6 — GitHub firmware updates
+- [x] Add GitHub Actions firmware build on source commits to `main`
+- [x] Publish successful firmware builds as GitHub Releases with binary and manifest
+- [ ] Verify first automated build and release assets
+- [ ] Add internet Wi-Fi client configuration to the ESP32
+- [ ] Add GitHub Release version checker and update notification
+- [ ] Add user-confirmed OTA download/install with rollback-safe partition checks
+
+## Phase 7 — Applications
 - [ ] App lifecycle manager
 - [ ] Calculator
 - [ ] Clock and timer

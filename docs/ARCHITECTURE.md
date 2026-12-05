@@ -70,7 +70,7 @@ ESP32-2432S028 boards may have display-controller variants. If the physical pane
 
 ## Validation status
 
-The concrete display/touch/audio drivers and startup integration are source-code implementations only. No Arduino build, USB flash, or physical display test has yet been completed. Do not describe the display as verified working until the user tests it or build/hardware logs confirm it.
+The concrete display/touch/audio drivers and startup integration have passed GitHub Actions compilation. No USB flash or physical display, touch, or speaker test has yet been completed. Do not describe the hardware as verified working until the user tests it.
 
 
 ## Local Media Transfer

@@ -30,7 +30,7 @@ VANTERION OS targets the user's ESP32-2432S028 (CYD) board with its built-in 2.8
 - [ ] Add interactive navigation and applications
 - [x] Add streamed image/video upload, paginated media browser, download and HTTP Range streaming routes (source implemented; hardware validation pending)
 
-> **Testing status:** The ILI9341 driver and startup integration have been committed, but have not yet been compiled or flashed on the physical board. The current Home screen is static; touch-down coordinates are logged for calibration, but tap navigation is not implemented yet. The latest firmware hardening changes still require a fresh build and physical testing.
+> **Testing status:** The latest firmware source has compiled successfully in GitHub Actions. No firmware has yet been flashed and tested on the physical board. The current Home screen is static; touch-down coordinates are logged for calibration, but tap navigation is not implemented yet.
 
 ## Hardware
 

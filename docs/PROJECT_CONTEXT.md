@@ -44,7 +44,7 @@ Read this file and the current repository before continuing project work.
 - On successful compilation, workflow publishes a GitHub Release with `VANTERION_OS.bin` and `manifest.json`; documentation-only changes are ignored.
 - Added `firmware/manifest.json` as the update metadata template.
 - Device-side GitHub polling, internet Wi-Fi client setup, update notification, and automatic/confirmed OTA installation are NOT implemented yet. The current device starts only a local SoftAP portal; it cannot fetch GitHub Releases until an internet connection mode is added.
-- First GitHub Actions run (`47507924949`) failed before compilation because Arduino CLI expected the sketch folder's main file to match the folder name (`own-os.ino`), while the actual sketch is `VANTERION_OS.ino`. The workflow is being corrected to stage the sketch under `.ci/VANTERION_OS/`; the next run must verify actual compilation and Release publication.
+- First GitHub Actions run (`47507924949`) failed before compilation because Arduino CLI expected the sketch folder's main file to match the folder name (`own-os.ino`), while the actual sketch is `VANTERION_OS.ino`. The workflow was corrected to stage the sketch under `.ci/VANTERION_OS/`; subsequent builds have compiled and published successfully.
 
 ### Network and web configuration
 - `WebConfigService`: starts a password-protected local Wi-Fi AP plus optional STA connection with a Basic Auth web portal at `http://192.168.4.1`.
@@ -56,7 +56,7 @@ Read this file and the current repository before continuing project work.
 - `AudioManager` initializes I2S0 built-in DAC mode and selects DAC2 / GPIO26, which feeds the CYD onboard SC8002B amplifier.
 - Volume (0–100%) and mute state are stored in Preferences. `writePcm16()` applies software gain to signed mono PCM16 samples.
 - The web portal exposes volume, mute and a short 440 Hz test tone. There is not yet a media decoder/player or an application that supplies general PCM audio; output remains a driver foundation.
-- No Arduino compile or physical speaker test has been completed.
+- Audio code has passed GitHub Actions compilation; physical speaker output has not been tested.
 
 ### UI
 - `Screen`: enter/update/draw/exit lifecycle.
@@ -74,10 +74,10 @@ Install via Library Manager:
 Select an ESP32-WROOM-32-compatible board profile and upload via USB. Serial Monitor: 115200 baud.
 
 ## Not implemented / not verified
-- GitHub Actions workflow first run failed because the sketch folder and `.ino` filename did not match; workflow fix now stages the sketch in a correctly named folder. Recheck the next run before claiming build/release success.
+- The initial GitHub Actions run failed because the sketch folder and `.ino` filename did not match. This was fixed by staging under `.ci/VANTERION_OS/`; later builds succeeded.
 - ESP32 cannot yet check GitHub for new firmware; internet Wi-Fi client configuration and device-side GitHub OTA updater remain to be implemented.
 
-- No Arduino compile result yet.
+- GitHub Actions compilation is now passing; no USB flash or physical-board test has been completed.
 - AudioManager source is committed but not compiled or physically tested; no media source currently feeds PCM samples to it.
 - No USB flash or physical display test yet.
 - Touch controller driver is implemented, but calibration is not physically verified.
@@ -114,7 +114,7 @@ The current direction supersedes the earlier LittleFS + microSD and Cloudflare R
 - Wi-Fi portal starts AP+STA. User configures the iPhone hotspot SSID/password through the authenticated setup portal, then enables the hotspot. ESP32 Wi-Fi is 2.4 GHz only. mDNS is attempted; Serial prints the STA IP as fallback.
 
 ### Not yet verified
-- No Arduino compile result for this change yet.
+- The hardened Media Transfer source compiled successfully in Actions run `47511902899`; physical microSD and iPhone tests remain outstanding.
 - No physical microSD mount/read/write test.
 - No sustained or large video upload test.
 - No confirmation that iPhone Personal Hotspot routes Safari requests to the ESP32 STA address or resolves `vanterion.local` on the user's iPhone.
@@ -163,3 +163,11 @@ Still not verified:
 - Found that `gh release create` without an explicit target can attach a release tag to the branch HEAD if a newer commit lands while an older workflow is still running.
 - Updated `.github/workflows/firmware-build.yml` to pass `--target "$GITHUB_SHA"`, so each release tag points to the exact source commit used by that build.
 - The change itself needs a new workflow run to verify.
+
+
+### Current verified build state (2026-12-05)
+- Commit `16b410e` (atomic temporary-file uploads and cleanup) compiled and published successfully in Actions run `47511744156`.
+- Commit `4d3240f` (version metadata alignment and removal of the unsupported battery threshold) compiled and published successfully in Actions run `47511902899`.
+- Commit `58120d2` pins release tags to the exact source commit with `gh release create --target "$GITHUB_SHA"`. Its Actions run is `47512026682`; check it before treating the provenance fix as verified.
+- Earlier failed hardening builds were caused by literal newline escapes in a header and over-escaped JSON string literals; both were corrected, and later compilation passed.
+- Build success confirms compilation/package/release workflow only. It does not confirm operation on the physical CYD, SD card, iPhone hotspot, touch panel, or speaker.

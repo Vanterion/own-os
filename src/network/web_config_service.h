@@ -29,6 +29,7 @@ class WebConfigService {
   void handleRoot();
   void handleStatus();
   void handleAudioSetting();
+  void handleAudioTest();
   void handleFirmwareUpload();
   void handleFirmwareUploadData();
 };

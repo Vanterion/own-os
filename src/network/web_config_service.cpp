@@ -53,7 +53,18 @@ bool WebConfigService::begin() {
   snprintf(suffix, sizeof(suffix), "%06llX",
            static_cast<unsigned long long>(mac & 0xFFFFFFULL));
   apName_ = String("VANTERION-SETUP-") + suffix;
-  apPassword_ = String("VTRN-") + suffix;
+  apPassword_ = storage_.getString("web_pass", String());
+  if (apPassword_.length() < 16) {
+    static const char alphabet[] = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+    apPassword_ = "";
+    for (uint8_t i = 0; i < 20; ++i) {
+      apPassword_ += alphabet[esp_random() % (sizeof(alphabet) - 1)];
+    }
+    if (!storage_.putString("web_pass", apPassword_)) {
+      Serial.println("[WEB] Could not persist portal password.");
+      return false;
+    }
+  }
 
   if (!WiFi.softAP(apName_.c_str(), apPassword_.c_str())) {
     Serial.println("[WEB] Failed to start setup access point.");

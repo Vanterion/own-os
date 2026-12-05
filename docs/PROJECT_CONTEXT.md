@@ -157,3 +157,9 @@ Still not verified:
 - Aborted uploads remove the temporary file when the card is available.
 - At mount, stale `.part` files from power loss or card removal are cleaned from the two media folders.
 - This follow-up is committed separately and requires its own fresh compile before release.
+
+
+### Firmware release provenance fix
+- Found that `gh release create` without an explicit target can attach a release tag to the branch HEAD if a newer commit lands while an older workflow is still running.
+- Updated `.github/workflows/firmware-build.yml` to pass `--target "$GITHUB_SHA"`, so each release tag points to the exact source commit used by that build.
+- The change itself needs a new workflow run to verify.

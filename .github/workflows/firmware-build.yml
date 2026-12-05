@@ -60,6 +60,7 @@ jobs:
         run: |
           TAG="build-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
             release/VANTERION_OS.bin \
             release/manifest.json \
             --title "VANTERION OS Build ${GITHUB_RUN_NUMBER}" \

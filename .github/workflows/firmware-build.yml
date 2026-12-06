@@ -30,6 +30,11 @@ jobs:
           CORE_DIR="$(find "$HOME/.arduino15/packages/esp32/hardware/esp32" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -n "$CORE_DIR"
           install -m 0644 partitions/vanterion_4mb_ota.csv "$CORE_DIR/tools/partitions/vanterion_4mb_ota.csv"
+          cat >> "$CORE_DIR/boards.local.txt" <<'EOF'
+          menu.PartitionScheme.vanterion_4mb_ota=VANTERION 4MB OTA
+          PartitionScheme.vanterion_4mb_ota.build.partitions=vanterion_4mb_ota
+          PartitionScheme.vanterion_4mb_ota.upload.maximum_size=1572864
+          EOF
           echo "ESP32_CORE_DIR=$CORE_DIR" >> "$GITHUB_ENV"
 
       - name: Prepare sketch

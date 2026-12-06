@@ -13,6 +13,8 @@ class WebConfigService {
   void update();
   String accessPointName() const;
   String accessPointPassword() const;
+  String mediaStatusJson() const;
+  String mediaListJson(uint16_t offset = 0, uint8_t limit = 5) const;
 
  private:
   StorageManager& storage_;
@@ -39,6 +41,9 @@ class WebConfigService {
   void handleStatus();
   void handleAudioSetting();
   void handleAudioTest();
+  void handlePlayerPlay();
+  void handlePlayerStop();
+  void handlePlayerStatus();
   void handleNetworkSetting();
   void handleMediaStatus();
   void handleMediaList();

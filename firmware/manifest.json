@@ -1,6 +1,6 @@
 {
   "product": "VANTERION OS",
-  "version": "0.2.0-dev",
+  "version": "0.3.0-dev",
   "channel": "development",
   "repository": "Vanterion/own-os",
   "update_policy": "notify_and_confirm"

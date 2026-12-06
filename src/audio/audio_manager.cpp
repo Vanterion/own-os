@@ -125,6 +125,7 @@ bool AudioManager::startHttpMp3(const String& url) {
   }
 
   stopPlayback();
+  lastUrl_ = url;
   source_ = new AudioFileSourceHTTPStream(url.c_str());
   decoder_ = new AudioGeneratorMP3();
   if (source_ == nullptr || decoder_ == nullptr ||
@@ -137,6 +138,11 @@ bool AudioManager::startHttpMp3(const String& url) {
   playerState_ = "PLAYING";
   Serial.println("[MEDIA] HTTP MP3 stream started.");
   return true;
+}
+
+bool AudioManager::replayLastStream() {
+  if (lastUrl_.isEmpty()) { playerState_ = "NO STREAM URL"; return false; }
+  return startHttpMp3(lastUrl_);
 }
 
 void AudioManager::stopPlayback() {

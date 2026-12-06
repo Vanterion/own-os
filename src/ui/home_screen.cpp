@@ -1,31 +1,13 @@
 #include "home_screen.h"
-
-namespace {
-constexpr uint16_t BLACK=0x0000, WHITE=0xFFFF, MUTED=0x7BEF;
-constexpr uint16_t ACCENT=0x07FF, PANEL=0x2104, BORDER=0x4208;
+namespace{constexpr uint16_t B=0,W=0xFFFF,M=0x7BEF,A=0x07FF,P=0x2104,L=0x4208;}
+void HomeScreen::onDraw(DisplayManager& d){
+ if(!d.isReady())return;d.clear(B);d.drawText(14,10,"VANTERION OS",W,B,2);d.drawText(14,36,"Applications",A,B,1);
+ const char* n[4]={"CALCULATOR","SETTINGS","FILE MANAGER","TOUCH SETUP"};const char* s[4]={"Basic arithmetic","Sound and network","microSD media","Calibrate screen"};
+ for(uint8_t i=0;i<4;++i){int16_t x=12+(i%2)*152,y=56+(i/2)*66;d.fillRect(x,y,142,58,P);d.drawRect(x,y,142,58,L);d.drawText(x+9,y+11,n[i],W,P,1);d.drawText(x+9,y+34,s[i],M,P,1);}
+ d.fillRect(12,190,296,40,P);d.drawRect(12,190,296,40,L);d.drawText(22,197,"MEDIA PLAYER",W,P,1);d.drawText(22,213,"Web stream / speaker controls",M,P,1);
 }
-
-void HomeScreen::onDraw(DisplayManager& d) {
-  if (!d.isReady()) return;
-  d.clear(BLACK);
-  d.drawText(14, 12, "VANTERION OS", WHITE, BLACK, 2);
-  d.drawText(14, 39, "Home", ACCENT, BLACK, 1);
-  d.drawText(14, 62, "Applications", MUTED, BLACK, 1);
-
-  d.fillRect(12, 84, 142, 62, PANEL);
-  d.drawRect(12, 84, 142, 62, BORDER);
-  d.drawText(25, 98, "CALCULATOR", WHITE, PANEL, 1);
-  d.drawText(25, 119, "Open app", ACCENT, PANEL, 1);
-
-  d.fillRect(166, 84, 142, 62, PANEL);
-  d.drawRect(166, 84, 142, 62, BORDER);
-  d.drawText(180, 98, "SETTINGS", WHITE, PANEL, 1);
-  d.drawText(180, 119, "Coming soon", MUTED, PANEL, 1);
-
-  d.drawText(14, 198, "Tap an app to open", MUTED, BLACK, 1);
-  d.drawText(14, 220, "0.3.0-dev", MUTED, BLACK, 1);
-}
-
-void HomeScreen::onTouch(DisplayManager&, const TouchPoint& p) {
-  if (p.x >= 12 && p.x <= 154 && p.y >= 84 && p.y <= 146) openCalculator_ = true;
+void HomeScreen::onTouch(DisplayManager&,const TouchPoint& p){
+ if(p.y>=190&&p.y<=230&&p.x>=12&&p.x<=308){requested_=AppId::MediaPlayer;return;}
+ if(p.x<12||p.x>306||p.y<56||p.y>180)return;uint8_t c=(p.x-12)/152,r=(p.y-56)/66;if(c>1||r>1)return;uint8_t i=r*2+c;
+ requested_=i==0?AppId::Calculator:i==1?AppId::Settings:i==2?AppId::Files:AppId::TouchCalibration;
 }

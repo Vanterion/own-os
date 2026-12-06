@@ -93,7 +93,7 @@ jobs:
               files[name] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
           manifest = {
               "product": "VANTERION OS",
-              "version": f"0.2.0-build.{os.environ['GITHUB_RUN_NUMBER']}",
+              "version": f"0.3.0-build.{os.environ['GITHUB_RUN_NUMBER']}",
               "target": "classic ESP32, 4 MB flash",
               "commit": os.environ["GITHUB_SHA"],
               "flash": [

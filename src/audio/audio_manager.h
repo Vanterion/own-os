@@ -5,7 +5,7 @@
 
 class AudioFileSourceHTTPStream;
 class AudioGeneratorMP3;
-class AudioOutputInternalDAC;
+class VanterionAudioOutput;
 
 // Audio output for the ESP32-2432S028 onboard SC8002B amplifier.
 // The internal DAC output includes GPIO26, routed to the board amplifier.
@@ -32,7 +32,7 @@ class AudioManager {
 
  private:
   StorageManager& storage_;
-  AudioOutputInternalDAC* output_ = nullptr;
+  VanterionAudioOutput* output_ = nullptr;
   AudioFileSourceHTTPStream* source_ = nullptr;
   AudioGeneratorMP3* decoder_ = nullptr;
   uint8_t volume_ = 70;

@@ -7,6 +7,7 @@
 #include "src/ui/calculator_screen.h"
 #include "src/ui/settings_screen.h"
 #include "src/ui/file_manager_screen.h"
+#include "src/ui/media_player_screen.h"
 #include "src/ui/touch_calibration_screen.h"
 #include "src/ui/application_manager.h"
 #include "src/ui/screen_manager.h"
@@ -29,6 +30,7 @@ HomeScreen homeScreen;
 CalculatorScreen calculatorScreen;
 SettingsScreen settingsScreen(audioManager,webConfigService);
 FileManagerScreen fileManagerScreen(webConfigService);
+MediaPlayerScreen mediaPlayerScreen(audioManager);
 TouchCalibrationScreen calibrationScreen;
 uint32_t bootScreenStartedAt=0,lastTouchAt=0;
 bool displayReady=false,touchReady=false,previousTouchPressed=false,calibrationSaved=false;
@@ -54,6 +56,7 @@ void setup(){
  applicationManager.registerApp(AppId::Calculator,calculatorScreen);
  applicationManager.registerApp(AppId::Settings,settingsScreen);
  applicationManager.registerApp(AppId::Files,fileManagerScreen);
+ applicationManager.registerApp(AppId::MediaPlayer,mediaPlayerScreen);
  applicationManager.registerApp(AppId::TouchCalibration,calibrationScreen);
  if(screenManager.setScreen(bootScreen))bootScreenStartedAt=millis();
 }
@@ -75,6 +78,8 @@ void loop(){
      settingsScreen.clearBackRequest();applicationManager.goHome(homeScreen);
     }else if(screenManager.currentScreen()==&fileManagerScreen&&fileManagerScreen.backRequested()){
      fileManagerScreen.clearBackRequest();applicationManager.goHome(homeScreen);
+    }else if(screenManager.currentScreen()==&mediaPlayerScreen&&mediaPlayerScreen.backRequested()){
+     mediaPlayerScreen.clearBackRequest();applicationManager.goHome(homeScreen);
     }else if(screenManager.currentScreen()==&calibrationScreen){
      if(calibrationScreen.complete()&&!calibrationSaved){
       touchDriver.setCalibration(calibrationScreen.minX(),calibrationScreen.maxX(),calibrationScreen.minY(),calibrationScreen.maxY());

@@ -88,7 +88,7 @@ jobs:
               json.dump(manifest, f, indent=2)
               f.write("\\n")
           PY
-          (cd release && zip -9 VANTERION_OS_FullFlash.zip bootloader.bin partitions.bin boot_app0.bin VANTERION_OS.bin flash_full.bat vanterion_4mb_ota.csv FLASH_INSTRUCTIONS.txt manifest.json)
+          (cd release && zip -9 VANTERION_OS_FullFlash.zip bootloader.bin partitions.bin boot_app0.bin VANTERION_OS.bin flash_full.bat prepare_sd.ps1 vanterion_4mb_ota.csv FLASH_INSTRUCTIONS.txt manifest.json)
           unzip -t release/VANTERION_OS_FullFlash.zip
           test -s release/VANTERION_OS_FullFlash.zip
 

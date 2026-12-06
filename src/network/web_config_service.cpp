@@ -63,6 +63,17 @@ progress{width:100%;height:12px;accent-color:#8b75ff}
 </section>
 
 <section class="card">
+ <strong>Web Media Player</strong>
+ <p class="hint">Stream an HTTP MP3 URL over Wi-Fi. Audio is decoded on the ESP32 and sent to the onboard speaker; the device does not save the stream.</p>
+ <form id="playerForm">
+  <label for="streamUrl">MP3 stream URL (HTTP)</label>
+  <input id="streamUrl" name="url" type="url" maxlength="256" placeholder="http://example.com/audio.mp3" autocomplete="off" required>
+  <div class="row"><button type="submit">Play</button><button class="secondary" id="stopPlayer" type="button">Stop</button></div>
+ </form>
+ <p id="playerStatus" class="hint" aria-live="polite">Player idle</p>
+</section>
+
+<section class="card">
  <div class="row"><strong>Media storage</strong><small id="sdState">Checking…</small></div>
  <p id="sdSummary" class="muted">Checking microSD card…</p>
  <form id="mediaUpload">
@@ -100,6 +111,18 @@ async function refresh(){
 }
 document.querySelector('#audio').onclick=async()=>{const r=await fetch('/api/audio?enabled='+(audioEnabled?'0':'1'),{method:'POST'});if(r.ok)refresh();};
 document.querySelector('#testSound').onclick=async()=>{const b=document.querySelector('#testSound');b.textContent='Playing…';const r=await fetch('/api/audio/test',{method:'POST'});b.textContent=r.ok?'Play test sound':await r.text();};
+document.querySelector('#playerForm').onsubmit=async e=>{
+ e.preventDefault();const status=document.querySelector('#playerStatus');status.textContent='Connecting to MP3 stream…';
+ const body=new URLSearchParams({url:document.querySelector('#streamUrl').value.trim()});
+ try{const r=await fetch('/api/player/play',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+ status.textContent=r.ok?'Playing through VANTERION speaker':await r.text();}
+ catch(err){status.textContent='Could not reach the device.'}
+};
+document.querySelector('#stopPlayer').onclick=async()=>{
+ const status=document.querySelector('#playerStatus');
+ try{const r=await fetch('/api/player/stop',{method:'POST'});status.textContent=r.ok?'Playback stopped':await r.text();}
+ catch(err){status.textContent='Could not reach the device.'}
+};
 document.querySelector('#volume').onchange=async e=>{const value=Number(e.target.value);const r=await fetch('/api/audio?volume='+value,{method:'POST'});if(r.ok)document.querySelector('#volumeValue').textContent=value+'%';};
 document.querySelector('#networkForm').onsubmit=async e=>{
  e.preventDefault();const b=document.querySelector('#networkResult');b.textContent='Saving Wi-Fi settings…';
@@ -253,6 +276,9 @@ void WebConfigService::configureRoutes() {
   server_.on("/api/status", HTTP_GET, [this]() { handleStatus(); });
   server_.on("/api/audio", HTTP_POST, [this]() { handleAudioSetting(); });
   server_.on("/api/audio/test", HTTP_POST, [this]() { handleAudioTest(); });
+  server_.on("/api/player/play", HTTP_POST, [this]() { handlePlayerPlay(); });
+  server_.on("/api/player/stop", HTTP_POST, [this]() { handlePlayerStop(); });
+  server_.on("/api/player/status", HTTP_GET, [this]() { handlePlayerStatus(); });
   server_.on("/api/network", HTTP_POST, [this]() { handleNetworkSetting(); });
   server_.on("/api/media/status", HTTP_GET, [this]() { handleMediaStatus(); });
   server_.on("/api/media/list", HTTP_GET, [this]() { handleMediaList(); });
@@ -342,6 +368,33 @@ void WebConfigService::handleAudioTest() {
     return;
   }
   server_.send(200, "text/plain", "Test sound played");
+}
+
+void WebConfigService::handlePlayerPlay() {
+  if (!authenticate()) return;
+  if (!server_.hasArg("url")) {
+    server_.send(400, "text/plain", "Missing MP3 URL");
+    return;
+  }
+  if (!audio_.startHttpMp3(server_.arg("url"))) {
+    server_.send(400, "text/plain", audio_.playerState());
+    return;
+  }
+  server_.send(200, "text/plain", "MP3 stream started");
+}
+
+void WebConfigService::handlePlayerStop() {
+  if (!authenticate()) return;
+  audio_.stopPlayback();
+  server_.send(200, "text/plain", "Playback stopped");
+}
+
+void WebConfigService::handlePlayerStatus() {
+  if (!authenticate()) return;
+  const String json = String("{\\"playing\\":") +
+      (audio_.isPlaying() ? "true" : "false") +
+      ",\\"state\\":\\"" + audio_.playerState() + "\\"}";
+  server_.send(200, "application/json", json);
 }
 
 void WebConfigService::handleNetworkSetting() {

@@ -371,6 +371,10 @@ void WebConfigService::handleMediaStatus() {
 
 void WebConfigService::handleMediaList() {
   if (!authenticate()) return;
+  if (!mediaStorage_.isReady()) {
+    server_.send(503, "application/json", mediaStorage_.statusJson());
+    return;
+  }
   uint16_t offset = 0;
   uint8_t limit = 40;
   if (server_.hasArg("offset")) {
@@ -405,6 +409,10 @@ void WebConfigService::handleMediaList() {
 
 void WebConfigService::handleMediaDownload() {
   if (!authenticate()) return;
+  if (!mediaStorage_.isReady()) {
+    server_.send(503, "text/plain", "microSD is not ready.");
+    return;
+  }
   const String path = server_.arg("path");
   File file = mediaStorage_.openRead(path);
   if (!file) {
@@ -524,6 +532,10 @@ void WebConfigService::handleMediaDownload() {
 
 void WebConfigService::handleMediaDelete() {
   if (!authenticate()) return;
+  if (!mediaStorage_.isReady()) {
+    server_.send(503, "application/json", "{\"error\":\"microSD is not ready.\"}");
+    return;
+  }
   const String path = server_.arg("path");
   if (!mediaStorage_.deleteFile(path)) {
     server_.send(400, "application/json", "{\"error\":\"Unable to delete file. Check the SD card and path.\"}");
@@ -535,8 +547,11 @@ void WebConfigService::handleMediaDelete() {
 void WebConfigService::handleMediaUpload() {
   if (!authenticate()) return;
   if (mediaUploadFailed_ || !mediaUploadSucceeded_) {
-    const int status = mediaUploadError_ == "SD card is full or write failed." ? 507 : 400;
-    const String message = String("{\"error\":\"") + mediaUploadError_ + "\"}";
+    const int status = mediaUploadError_ == "SD card is full or write failed." ? 507
+        : (mediaUploadError_ == "microSD is not ready." ? 503 : 400);
+    const String error = mediaUploadError_.length()
+        ? mediaUploadError_ : String("No file was received.");
+    const String message = String("{\"error\":\"") + error + "\"}";
     server_.send(status, "application/json", message);
     return;
   }

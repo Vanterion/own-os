@@ -54,7 +54,7 @@ jobs:
           cp "$BOOTLOADER" release/bootloader.bin
           cp "$PARTITIONS" release/partitions.bin
           cp "$BOOT_APP0" release/boot_app0.bin
-          cp tools/flash_full.bat partitions/vanterion_4mb_ota.csv release/
+          cp tools/flash_full.bat tools/prepare_sd.ps1 partitions/vanterion_4mb_ota.csv release/
           cp docs/FULL_FLASH.md release/FLASH_INSTRUCTIONS.txt
           python3 - <<'PY'
           import hashlib, json, os
@@ -92,4 +92,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" --target "$GITHUB_SHA" release/VANTERION_OS_FullFlash.zip release/VANTERION_OS.bin release/manifest.json --title "VANTERION OS Build ${GITHUB_RUN_NUMBER}" --notes "Full-flash package built from commit ${GITHUB_SHA}; includes bootloader, OTA partition table, boot_app0, firmware and Windows installer."
+          gh release create "$TAG" --target "$GITHUB_SHA" release/VANTERION_OS_FullFlash.zip release/VANTERION_OS.bin release/manifest.json --title "VANTERION OS Build ${GITHUB_RUN_NUMBER}" --notes "Full-flash package built from commit ${GITHUB_SHA}; includes bootloader, OTA partition table, boot_app0, firmware, Windows first-time installer and microSD preparation script."

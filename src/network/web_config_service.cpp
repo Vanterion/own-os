@@ -586,9 +586,11 @@ void WebConfigService::handleMediaUploadData() {
 
 void WebConfigService::handleFirmwareUpload() {
   if (!authenticate()) return;
-  if (Update.hasError() || !updateSucceeded_) {
-    server_.send(500, "text/plain",
-                 "Firmware update failed. Check the selected partition scheme and .bin file.");
+  if (!updateSucceeded_ || Update.hasError()) {
+    const String message = updateError_.length()
+        ? updateError_
+        : String("Firmware update failed. Check the .bin file and OTA partition size.");
+    server_.send(400, "text/plain", message);
     return;
   }
   server_.send(200, "text/plain", "Firmware installed. Restarting device…");
@@ -603,30 +605,52 @@ void WebConfigService::handleFirmwareUploadData() {
   if (upload.status == UPLOAD_FILE_START) {
     updateStarted_ = false;
     updateSucceeded_ = false;
+    updateError_ = "";
     uploadedBytes_ = 0;
-    if (!upload.filename.endsWith(".bin")) return;
+    String filename = upload.filename;
+    filename.toLowerCase();
+    if (!filename.endsWith(".bin")) {
+      updateError_ = "Only .bin firmware files are accepted.";
+      return;
+    }
     updateStarted_ = Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH);
-    if (!updateStarted_) Update.printError(Serial);
+    if (!updateStarted_) {
+      updateError_ = "Unable to start OTA. Firmware may exceed the available OTA partition.";
+      Update.printError(Serial);
+    }
   } else if (upload.status == UPLOAD_FILE_WRITE) {
-    if (updateStarted_) {
+    if (updateStarted_ && !updateError_.length()) {
       const size_t written = Update.write(upload.buf, upload.currentSize);
       uploadedBytes_ += written;
-      if (written != upload.currentSize) Update.printError(Serial);
+      if (written != upload.currentSize) {
+        updateError_ = "Firmware write failed. The incomplete update was aborted.";
+        Update.printError(Serial);
+        Update.abort();
+        updateStarted_ = false;
+      }
     }
   } else if (upload.status == UPLOAD_FILE_END) {
-    if (updateStarted_) {
-      updateSucceeded_ = Update.end(true) && !Update.hasError();
-      if (updateSucceeded_) {
-        Serial.printf("[OTA] Firmware received: %u bytes.\n",
-                      static_cast<unsigned int>(uploadedBytes_));
+    if (updateStarted_ && !updateError_.length()) {
+      if (uploadedBytes_ == 0) {
+        updateError_ = "The firmware file is empty.";
+        Update.abort();
       } else {
-        Update.printError(Serial);
+        updateSucceeded_ = Update.end(true) && !Update.hasError();
+        if (updateSucceeded_) {
+          Serial.printf("[OTA] Firmware received: %u bytes.\\n",
+                        static_cast<unsigned int>(uploadedBytes_));
+        } else {
+          updateError_ = "Firmware finalization failed. The current firmware was not activated.";
+          Update.printError(Serial);
+        }
       }
+      updateStarted_ = false;
     }
   } else if (upload.status == UPLOAD_FILE_ABORTED) {
     if (updateStarted_) Update.abort();
     updateStarted_ = false;
     updateSucceeded_ = false;
+    updateError_ = "Firmware upload cancelled.";
     Serial.println("[OTA] Upload aborted.");
   }
 }

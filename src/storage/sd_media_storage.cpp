@@ -15,33 +15,92 @@ bool SDMediaStorage::begin() {
   if (ready_ && SD.cardType() != CARD_NONE) return true;
   ready_ = false;
 
-  // A previous failed mount may have left the SPI/FS driver partially active.
-  SD.end();
-  spi_.end();
-  pinMode(kSdCs, OUTPUT);
-  digitalWrite(kSdCs, HIGH);
-  spi_.begin(kSdSck, kSdMiso, kSdMosi, kSdCs);
+  const uint32_t frequencies[] = {4000000UL, 1000000UL, 400000UL};
+  bool cardResponded = false;
+  for (uint8_t attempt = 0; attempt < 3; ++attempt) {
+    SD.end();
+    spi_.end();
+    pinMode(kSdCs, OUTPUT);
+    digitalWrite(kSdCs, HIGH);
+    spi_.begin(kSdSck, kSdMiso, kSdMosi, kSdCs);
 
-  if (!SD.begin(kSdCs, spi_, kSdFrequency)) {
-    SD.end();
-    Serial.println("[MEDIA] microSD mount failed; retry is safe.");
-    return false;
+    Serial.printf("[MEDIA] SD probe %u/3 at %lu Hz\n",
+                  static_cast<unsigned int>(attempt + 1),
+                  static_cast<unsigned long>(frequencies[attempt]));
+    if (!SD.begin(kSdCs, spi_, frequencies[attempt])) {
+      const bool noCard = SD.cardType() == CARD_NONE;
+      SD.end();
+      state_ = noCard ? "NOT FOUND" : "MOUNT ERROR";
+      detail_ = noCard ? "No card response" : "Filesystem mount failed";
+      continue;
+    }
+    if (SD.cardType() == CARD_NONE) {
+      SD.end();
+      state_ = "NOT FOUND";
+      detail_ = "Card not detected";
+      continue;
+    }
+
+    cardResponded = true;
+    activeFrequency_ = frequencies[attempt];
+    if (!ensureDirectories()) {
+      state_ = "MOUNT ERROR";
+      detail_ = "Cannot create VANTERION media folders";
+      SD.end();
+      continue;
+    }
+    if (!runReadWriteTest()) {
+      state_ = "MOUNT ERROR";
+      detail_ = "Read/write self-test failed";
+      SD.end();
+      continue;
+    }
+
+    ready_ = true;
+    state_ = "FOUND";
+    detail_ = "Card mounted and read/write test passed";
+    Serial.printf("[MEDIA] microSD FOUND at %lu Hz: %llu MB\n",
+                  static_cast<unsigned long>(activeFrequency_),
+                  static_cast<unsigned long long>(SD.totalBytes() / (1024ULL * 1024ULL)));
+    return true;
   }
-  if (SD.cardType() == CARD_NONE) {
-    SD.end();
-    Serial.println("[MEDIA] No microSD card detected.");
-    return false;
+
+  if (!cardResponded && state_ != "MOUNT ERROR") {
+    state_ = "NOT FOUND";
+    detail_ = "No microSD card detected on configured SPI pins";
   }
-  if (!ensureDirectories()) {
-    SD.end();
-    Serial.println("[MEDIA] Could not create media directories.");
+  Serial.printf("[MEDIA] %s: %s; retry in 5 seconds.\n",
+                state_.c_str(), detail_.c_str());
+  return false;
+}
+
+bool SDMediaStorage::runReadWriteTest() {
+  static const char testPath[] = "/VANTERION/.sd_diagnostic.tmp";
+  static const uint8_t testData[] = {0x56, 0x41, 0x4E, 0x54, 0x45, 0x52, 0x49, 0x4F, 0x4E};
+  if (SD.exists(testPath) && !SD.remove(testPath)) return false;
+
+  File output = SD.open(testPath, FILE_WRITE);
+  if (!output) return false;
+  const size_t written = output.write(testData, sizeof(testData));
+  output.flush();
+  output.close();
+  if (written != sizeof(testData)) {
+    SD.remove(testPath);
     return false;
   }
 
-  ready_ = true;
-  Serial.printf("[MEDIA] microSD ready: %llu MB\n",
-                static_cast<unsigned long long>(SD.totalBytes() / (1024ULL * 1024ULL)));
-  return true;
+  File input = SD.open(testPath, FILE_READ);
+  if (!input) {
+    SD.remove(testPath);
+    return false;
+  }
+  bool matches = input.size() == sizeof(testData);
+  for (size_t i = 0; matches && i < sizeof(testData); ++i) {
+    if (input.read() != testData[i]) matches = false;
+  }
+  input.close();
+  const bool removed = SD.remove(testPath);
+  return matches && removed;
 }
 
 bool SDMediaStorage::isReady() const {
@@ -226,12 +285,17 @@ void SDMediaStorage::abortUpload() {
 
 String SDMediaStorage::statusJson() const {
   if (!isReady()) {
-    return "{\"ready\":false,\"totalBytes\":0,\"usedBytes\":0,\"freeBytes\":0}";
+    return String("{\"ready\":false,\"state\":\"") + state_ +
+           "\",\"detail\":\"" + detail_ +
+           "\",\"frequency\":" + String(activeFrequency_) +
+           ",\"totalBytes\":0,\"usedBytes\":0,\"freeBytes\":0}";
   }
   const uint64_t total = SD.totalBytes();
   const uint64_t used = SD.usedBytes();
   const uint64_t freeBytes = total > used ? total - used : 0;
-  return String("{\"ready\":true,\"totalBytes\":") + uint64String(total) +
+  return String("{\"ready\":true,\"state\":\"FOUND\",\"detail\":\"") +
+         detail_ + "\",\"frequency\":" + String(activeFrequency_) +
+         ",\"totalBytes\":" + uint64String(total) +
          ",\"usedBytes\":" + uint64String(used) +
          ",\"freeBytes\":" + uint64String(freeBytes) + "}";
 }

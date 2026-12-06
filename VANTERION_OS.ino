@@ -59,7 +59,7 @@ void setup(){
 }
 
 void loop(){
- systemManager.update();webConfigService.update();
+ systemManager.update();webConfigService.update();audioManager.update();
  if(displayReady){
   screenManager.update();
   if(touchReady){

@@ -23,6 +23,7 @@ class WebConfigService {
   String apPassword_;
   bool updateStarted_ = false;
   bool updateSucceeded_ = false;
+  String updateError_;
   size_t uploadedBytes_ = 0;
   bool mediaUploadFailed_ = false;
   bool mediaUploadSucceeded_ = false;

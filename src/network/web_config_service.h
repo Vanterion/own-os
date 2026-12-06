@@ -13,6 +13,8 @@ class WebConfigService {
   void update();
   String accessPointName() const;
   String accessPointPassword() const;
+  String mediaStatusJson() const;
+  String mediaListJson(uint16_t offset = 0, uint8_t limit = 5) const;
 
  private:
   StorageManager& storage_;

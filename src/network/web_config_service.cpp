@@ -671,3 +671,6 @@ void WebConfigService::handleFirmwareUploadData() {
     Serial.println("[OTA] Upload aborted.");
   }
 }
+
+String WebConfigService::mediaStatusJson() const { return mediaStorage_.statusJson(); }
+String WebConfigService::mediaListJson(uint16_t offset, uint8_t limit) const { return mediaStorage_.listJson(offset, limit); }

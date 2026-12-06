@@ -25,7 +25,7 @@ The current ILI9341 driver uses the common ESP32-2432S028 CYD onboard mapping. T
 
 - Display SPI uses the ESP32 HSPI peripheral.
 - The backlight is enabled by setting GPIO21 HIGH.
-- XPT2046 touch: CLK 25, MOSI 32, MISO 39, CS 33, IRQ 36. The touch driver uses software SPI on GPIO25/32/39/33, leaving hardware VSPI available for the microSD slot.
+- XPT2046 touch: CLK 25, MOSI 32, MISO 39, CS 33, IRQ 36. The touch driver uses software SPI on GPIO25/32/39/33, leaving hardware VSPI available for the microSD slot. GPIO36 is input-only and has no internal pull-up; the IRQ pin is configured as plain INPUT.
 - GPIO uses 3.3 V logic. Do not apply 5 V signals to ESP32 GPIO.
 
 ## Important board-variant note

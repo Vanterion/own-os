@@ -637,7 +637,7 @@ void WebConfigService::handleFirmwareUploadData() {
       } else {
         updateSucceeded_ = Update.end(true) && !Update.hasError();
         if (updateSucceeded_) {
-          Serial.printf("[OTA] Firmware received: %u bytes.\\n",
+          Serial.printf("[OTA] Firmware received: %u bytes.\n",
                         static_cast<unsigned int>(uploadedBytes_));
         } else {
           updateError_ = "Firmware finalization failed. The current firmware was not activated.";

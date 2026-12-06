@@ -6,6 +6,36 @@
 #include "AudioGeneratorMP3.h"
 #include "AudioOutputInternalDAC.h"
 
+class VanterionAudioOutput final : public AudioOutputInternalDAC {
+ public:
+  explicit VanterionAudioOutput(uint16_t bufferSize) : AudioOutputInternalDAC(bufferSize) {
+    AudioOutputInternalDAC::SetChannels(2);
+  }
+
+  bool SetChannels(int channels) override {
+    inputChannels_ = channels == 1 ? 1 : 2;
+    return AudioOutputInternalDAC::SetChannels(2);
+  }
+
+  bool ConsumeSample(int16_t samples[2]) override {
+    int16_t stereo[2];
+    stereo[0] = Amplify(samples[0]);
+    stereo[1] = Amplify(inputChannels_ == 1 ? samples[0] : samples[1]);
+    return AudioOutputInternalDAC::ConsumeSample(stereo);
+  }
+
+  uint16_t ConsumeSamples(int16_t* samples, uint16_t count) override {
+    for (uint16_t i = 0; i < count; ++i) {
+      int16_t pair[2] = {samples[i * 2], samples[i * 2 + 1]};
+      if (!ConsumeSample(pair)) return i;
+    }
+    return count;
+  }
+
+ private:
+  uint8_t inputChannels_ = 2;
+};
+
 namespace {
 constexpr char kAudioEnabledKey[] = "audio_on";
 constexpr char kAudioVolumeKey[] = "audio_vol";
@@ -27,12 +57,11 @@ bool AudioManager::begin() {
 
   // Keep both internal DAC channels enabled; the board amplifier receives
   // the GPIO26 channel. No external I2S DAC or extra GPIO wiring is used.
-  output_ = new AudioOutputInternalDAC(512);
+  output_ = new VanterionAudioOutput(512);
   if (output_ == nullptr) {
     playerState_ = "AUDIO OUT OF MEMORY";
     return false;
   }
-  output_->SetChannels(2);
   output_->SetGain(enabled_ ? static_cast<float>(volume_) / 100.0f : 0.0f);
   ready_ = output_->begin();
   if (!ready_) {

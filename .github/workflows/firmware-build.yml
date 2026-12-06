@@ -2,11 +2,8 @@ name: VANTERION OS Firmware Build
 
 on:
   push:
-    branches:
-      - main
-    paths-ignore:
-      - "README.md"
-      - "docs/**"
+    branches: [main]
+    paths-ignore: ["README.md", "docs/**"]
   workflow_dispatch:
 
 permissions:
@@ -14,54 +11,85 @@ permissions:
 
 jobs:
   build:
-    name: Build ESP32 firmware
+    name: Build and package ESP32 firmware
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
-      - name: Set up Arduino CLI
-        uses: arduino/setup-arduino-cli@v2
-
-      - name: Install ESP32 platform
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 platform and libraries
         run: |
           arduino-cli config init
           arduino-cli core update-index
           arduino-cli core install esp32:esp32
-
-      - name: Install Arduino libraries
-        run: |
           arduino-cli lib update-index
           arduino-cli lib install "Adafruit GFX Library"
           arduino-cli lib install "Adafruit ILI9341"
 
-      - name: Prepare Arduino sketch folder
+      - name: Install custom 4 MB OTA partition scheme
         run: |
-          mkdir -p .ci/VANTERION_OS build
+          CORE_DIR="$(find "$HOME/.arduino15/packages/esp32/hardware/esp32" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -n "$CORE_DIR"
+          install -m 0644 partitions/vanterion_4mb_ota.csv "$CORE_DIR/tools/partitions/vanterion_4mb_ota.csv"
+          echo "ESP32_CORE_DIR=$CORE_DIR" >> "$GITHUB_ENV"
+
+      - name: Prepare sketch
+        run: |
+          mkdir -p .ci/VANTERION_OS build release
           cp VANTERION_OS.ino .ci/VANTERION_OS/
           cp -R src .ci/VANTERION_OS/src
 
-      - name: Compile VANTERION OS
+      - name: Compile
         run: |
-          arduino-cli compile \
-            --fqbn esp32:esp32:esp32:PartitionScheme=default \
-            --output-dir build \
-            .ci/VANTERION_OS
+          arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=vanterion_4mb_ota --output-dir build .ci/VANTERION_OS
+          find build -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort
 
-      - name: Prepare firmware package
+      - name: Assemble and validate full-flash package
         run: |
-          mkdir -p release
+          set -euo pipefail
           cp build/VANTERION_OS.ino.bin release/VANTERION_OS.bin
-          printf '{"version":"0.2.0-build.%s","commit":"%s","firmware":"VANTERION_OS.bin"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > release/manifest.json
+          BOOTLOADER="$(find build -type f -iname '*bootloader*.bin' -print -quit)"
+          PARTITIONS="$(find build -type f -iname '*partitions*.bin' -print -quit)"
+          BOOT_APP0="$(find "$ESP32_CORE_DIR" -type f -path '*/tools/partitions/boot_app0.bin' -print -quit)"
+          test -s "$BOOTLOADER" && test -s "$PARTITIONS" && test -s "$BOOT_APP0"
+          cp "$BOOTLOADER" release/bootloader.bin
+          cp "$PARTITIONS" release/partitions.bin
+          cp "$BOOT_APP0" release/boot_app0.bin
+          cp tools/flash_full.bat partitions/vanterion_4mb_ota.csv release/
+          cp docs/FULL_FLASH.md release/FLASH_INSTRUCTIONS.txt
+          python3 - <<'PY'
+          import hashlib, json, os
+          names = ["bootloader.bin", "partitions.bin", "boot_app0.bin", "VANTERION_OS.bin"]
+          files = {}
+          for name in names:
+              with open(os.path.join("release", name), "rb") as f:
+                  data = f.read()
+              if not data:
+                  raise SystemExit(f"Empty component: {name}")
+              files[name] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+          manifest = {
+              "product": "VANTERION OS",
+              "version": f"0.2.0-build.{os.environ['GITHUB_RUN_NUMBER']}",
+              "target": "classic ESP32, 4 MB flash",
+              "commit": os.environ["GITHUB_SHA"],
+              "flash": [
+                  {"file": "bootloader.bin", "offset": "0x1000"},
+                  {"file": "partitions.bin", "offset": "0x8000"},
+                  {"file": "boot_app0.bin", "offset": "0xe000"},
+                  {"file": "VANTERION_OS.bin", "offset": "0x10000"}
+              ],
+              "files": files
+          }
+          with open("release/manifest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\\n")
+          PY
+          (cd release && zip -9 VANTERION_OS_FullFlash.zip bootloader.bin partitions.bin boot_app0.bin VANTERION_OS.bin flash_full.bat vanterion_4mb_ota.csv FLASH_INSTRUCTIONS.txt manifest.json)
+          unzip -t release/VANTERION_OS_FullFlash.zip
+          test -s release/VANTERION_OS_FullFlash.zip
 
-      - name: Publish GitHub Release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" \
-            --target "$GITHUB_SHA" \
-            release/VANTERION_OS.bin \
-            release/manifest.json \
-            --title "VANTERION OS Build ${GITHUB_RUN_NUMBER}" \
-            --notes "Automated firmware build from commit ${GITHUB_SHA}. This build was published only after a successful compile."
+          gh release create "$TAG" --target "$GITHUB_SHA" release/VANTERION_OS_FullFlash.zip release/VANTERION_OS.bin release/manifest.json --title "VANTERION OS Build ${GITHUB_RUN_NUMBER}" --notes "Full-flash package built from commit ${GITHUB_SHA}; includes bootloader, OTA partition table, boot_app0, firmware and Windows installer."

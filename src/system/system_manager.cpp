@@ -2,7 +2,7 @@
 
 namespace {
 constexpr char kSystemName[] = "VANTERION OS";
-constexpr char kSystemVersion[] = "0.2.0-dev";
+constexpr char kSystemVersion[] = "0.3.0-dev";
 }
 
 bool SystemManager::begin() {

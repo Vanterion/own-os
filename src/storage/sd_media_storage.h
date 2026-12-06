@@ -39,6 +39,11 @@ class SDMediaStorage {
   String uploadTempPath_;
   bool ready_ = false;
   bool uploadOpen_ = false;
+  String state_ = "NOT FOUND";
+  String detail_ = "Waiting for microSD";
+  uint32_t activeFrequency_ = 0;
+
+  bool runReadWriteTest();
 
   bool ensureDirectories();
   void cleanupTemporaryFiles(const char* directoryPath);

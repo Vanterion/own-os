@@ -129,7 +129,7 @@ void CalculatorScreen::onDraw(DisplayManager& d) {
 }
 
 void CalculatorScreen::onTouch(DisplayManager&, const TouchPoint& p) {
-  if (p.y < 52 && p.x < 70) { strcpy(input_,"0"); operation_=0; replaceInput_=true; error_=false; updateDisplay(); return; }
+  if (p.y < 52 && p.x < 70) { backRequested_ = true; return; }
   const int16_t startX=10, startY=91, cellW=72, cellH=27, gap=4;
   if (p.x < startX || p.y < startY) return;
   int col=(p.x-startX)/(cellW+gap), row=(p.y-startY)/(cellH+gap);

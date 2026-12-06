@@ -9,7 +9,7 @@ bool XPT2046Driver::begin(uint16_t screenWidth, uint16_t screenHeight) {
   pinMode(kTouchMosi, OUTPUT);
   pinMode(kTouchMiso, INPUT);
   pinMode(kTouchCs, OUTPUT);
-  pinMode(kTouchIrq, INPUT_PULLUP);
+  // GPIO36 is input-only and has no internal pull-up on the classic ESP32.\n  pinMode(kTouchIrq, INPUT);
   digitalWrite(kTouchSck, LOW);
   digitalWrite(kTouchMosi, LOW);
   digitalWrite(kTouchCs, HIGH);

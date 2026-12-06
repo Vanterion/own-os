@@ -1,0 +1,27 @@
+@echo off
+setlocal EnableExtensions
+title VANTERION OS Full Flash Installer
+echo VANTERION OS - FULL FLASH
+echo Target: classic ESP32 / ESP32-WROOM-32, 4 MB flash
+echo WARNING: This erases internal ESP32 flash, including saved settings.
+echo The separate microSD card is not erased.
+echo.
+for %%F in (bootloader.bin partitions.bin boot_app0.bin VANTERION_OS.bin) do (
+  if not exist "%~dp0%%F" (
+    echo ERROR: Missing %%F
+    pause
+    exit /b 1
+  )
+)
+set /p PORT=Enter ESP32 COM port (example COM5):
+if "%PORT%"=="" exit /b 1
+where py >nul 2>nul || (echo Install Python 3 first.& pause & exit /b 1)
+py -3 -m pip install "esptool>=4.8,<5"
+if errorlevel 1 (echo Could not install esptool.& pause & exit /b 1)
+py -3 -m esptool --chip esp32 --port %PORT% --baud 460800 erase_flash
+if errorlevel 1 (echo Erase failed. Check COM port and USB.& pause & exit /b 1)
+py -3 -m esptool --chip esp32 --port %PORT% --baud 460800 write_flash -z --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 "%~dp0bootloader.bin" 0x8000 "%~dp0partitions.bin" 0xe000 "%~dp0boot_app0.bin" 0x10000 "%~dp0VANTERION_OS.bin"
+if errorlevel 1 (echo Flash failed.& pause & exit /b 1)
+echo SUCCESS - VANTERION OS flashed.
+echo Open Serial Monitor at 115200 baud.
+pause

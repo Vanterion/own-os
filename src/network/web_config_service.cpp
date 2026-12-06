@@ -92,8 +92,10 @@ async function refresh(){
   document.querySelector('#volume').value=d.volume;document.querySelector('#volumeValue').textContent=d.volume+'%';
   document.querySelector('#version').textContent=d.version;
   document.querySelector('#status').textContent='Uptime: '+d.uptime+' s\nFree heap: '+d.freeHeap+' bytes\nWi-Fi STA: '+(d.staConnected?'Connected':'Not connected')+'\nSTA address: '+(d.staConnected?('http://'+d.staIP):'Not connected')+'\nSetup AP: http://192.168.4.1';
-  const s=d.sd;document.querySelector('#sdState').textContent=s.ready?'READY':'NOT READY';
-  document.querySelector('#sdSummary').textContent=s.ready?'Used '+formatBytes(s.usedBytes)+' · Free '+formatBytes(s.freeBytes)+' · Total '+formatBytes(s.totalBytes):'Insert a microSD card and restart the device.';
+  const s=d.sd;document.querySelector('#sdState').textContent=s.state|| (s.ready?'FOUND':'CHECKING');
+  document.querySelector('#sdSummary').textContent=s.ready
+   ?'Read/write test passed · SPI '+(s.frequency/1000000).toFixed(1)+' MHz · Used '+formatBytes(s.usedBytes)+' · Free '+formatBytes(s.freeBytes)
+   :(s.detail||'Checking microSD…')+' · Automatic retry every 5 seconds.';
  }catch(e){document.querySelector('#status').textContent='Unable to read device status.'}
 }
 document.querySelector('#audio').onclick=async()=>{const r=await fetch('/api/audio?enabled='+(audioEnabled?'0':'1'),{method:'POST'});if(r.ok)refresh();};

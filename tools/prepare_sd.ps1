@@ -1,5 +1,14 @@
 $ErrorActionPreference = "Stop"
 
+$currentIdentity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$currentPrincipal = New-Object Security.Principal.WindowsPrincipal($currentIdentity)
+if (-not $currentPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+  Write-Host "Requesting administrator permission to format the microSD..."
+  $arguments = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"'
+  $elevated = Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList $arguments -Wait -PassThru
+  exit $elevated.ExitCode
+}
+
 Write-Host ""
 Write-Host "VANTERION OS - microSD first-install preparation" -ForegroundColor Cyan
 Write-Host "This will format ONE removable drive as FAT32 and erase its files." -ForegroundColor Yellow

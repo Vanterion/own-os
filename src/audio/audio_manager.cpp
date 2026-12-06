@@ -9,7 +9,9 @@
 class VanterionAudioOutput final : public AudioOutputInternalDAC {
  public:
   explicit VanterionAudioOutput(uint16_t bufferSize) : AudioOutputInternalDAC(bufferSize) {
-    AudioOutputInternalDAC::SetChannels(2);
+    channels = 2;
+    hertz = 44100;
+    gainF2P6 = 64;
   }
 
   bool SetChannels(int channels) override {

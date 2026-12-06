@@ -231,7 +231,11 @@ bool SDMediaStorage::beginUpload(const String& clientFilename, String& storedPat
 
   uploadPath_ = path;
   uploadTempPath_ = path + ".part";
-  if (SD.exists(uploadTempPath_)) SD.remove(uploadTempPath_);
+  if (SD.exists(uploadTempPath_) && !SD.remove(uploadTempPath_)) {
+    uploadPath_ = "";
+    uploadTempPath_ = "";
+    return false;
+  }
   uploadFile_ = SD.open(uploadTempPath_, FILE_WRITE);
   if (!uploadFile_) {
     uploadPath_ = "";
@@ -262,7 +266,13 @@ bool SDMediaStorage::finishUpload() {
   uploadFile_.close();
   uploadOpen_ = false;
 
-  if (written == 0 || !isReady() || SD.exists(uploadPath_) ||
+  // Confirm the temporary file is present and has the expected length
+  // before making it visible under its final filename.
+  File verification = isReady() ? SD.open(uploadTempPath_, FILE_READ) : File();
+  const bool verified = verification && verification.size() == written;
+  if (verification) verification.close();
+
+  if (written == 0 || !verified || !isReady() || SD.exists(uploadPath_) ||
       !SD.rename(uploadTempPath_, uploadPath_)) {
     if (isReady() && uploadTempPath_.length()) SD.remove(uploadTempPath_);
     uploadPath_ = "";

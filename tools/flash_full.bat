@@ -38,6 +38,14 @@ if errorlevel 1 (
 )
 del "%FLASH_ID_LOG%" >nul 2>nul
 echo Flash capacity confirmed: 4MB.
+echo.
+echo FINAL WARNING: ALL internal ESP32 flash data will be erased.
+set /p WIPE_CONFIRM=Type WIPE %PORT% to continue: 
+if /I not "%WIPE_CONFIRM%"=="WIPE %PORT%" (
+  echo Cancelled. Nothing was erased.
+  pause
+  exit /b 1
+)
 py -3 -m esptool --chip esp32 --port "%PORT%" --baud 460800 erase_flash
 if errorlevel 1 (echo Erase failed. Check COM port and USB.& pause & exit /b 1)
 py -3 -m esptool --chip esp32 --port "%PORT%" --baud 460800 write_flash -z --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 "%~dp0bootloader.bin" 0x8000 "%~dp0partitions.bin" 0xe000 "%~dp0boot_app0.bin" 0x10000 "%~dp0VANTERION_OS.bin"

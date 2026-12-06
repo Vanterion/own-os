@@ -18,7 +18,7 @@ if "%PORT%"=="" exit /b 1
 where py >nul 2>nul || (echo Install Python 3 first.& pause & exit /b 1)
 py -3 -m pip install "esptool>=4.8,<5"
 if errorlevel 1 (echo Could not install esptool.& pause & exit /b 1)
-set "FLASH_ID_LOG=%TEMP%\\vanterion_flash_id_%RANDOM%.log"
+set "FLASH_ID_LOG=%TEMP%\vanterion_flash_id_%RANDOM%.log"
 echo Checking ESP32 chip and flash capacity before any erase...
 py -3 -m esptool --chip esp32 --port "%PORT%" flash_id > "%FLASH_ID_LOG%" 2>&1
 if errorlevel 1 (

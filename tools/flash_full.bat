@@ -18,9 +18,29 @@ if "%PORT%"=="" exit /b 1
 where py >nul 2>nul || (echo Install Python 3 first.& pause & exit /b 1)
 py -3 -m pip install "esptool>=4.8,<5"
 if errorlevel 1 (echo Could not install esptool.& pause & exit /b 1)
-py -3 -m esptool --chip esp32 --port %PORT% --baud 460800 erase_flash
+set "FLASH_ID_LOG=%TEMP%\\vanterion_flash_id_%RANDOM%.log"
+echo Checking ESP32 chip and flash capacity before any erase...
+py -3 -m esptool --chip esp32 --port "%PORT%" flash_id > "%FLASH_ID_LOG%" 2>&1
+if errorlevel 1 (
+  type "%FLASH_ID_LOG%"
+  del "%FLASH_ID_LOG%" >nul 2>nul
+  echo ERROR: Could not identify a supported classic ESP32. Nothing was erased.
+  pause
+  exit /b 1
+)
+type "%FLASH_ID_LOG%"
+findstr /I /C:"Detected flash size: 4MB" "%FLASH_ID_LOG%" >nul
+if errorlevel 1 (
+  del "%FLASH_ID_LOG%" >nul 2>nul
+  echo ERROR: Flash size was not confirmed as exactly 4MB. Nothing was erased.
+  pause
+  exit /b 1
+)
+del "%FLASH_ID_LOG%" >nul 2>nul
+echo Flash capacity confirmed: 4MB.
+py -3 -m esptool --chip esp32 --port "%PORT%" --baud 460800 erase_flash
 if errorlevel 1 (echo Erase failed. Check COM port and USB.& pause & exit /b 1)
-py -3 -m esptool --chip esp32 --port %PORT% --baud 460800 write_flash -z --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 "%~dp0bootloader.bin" 0x8000 "%~dp0partitions.bin" 0xe000 "%~dp0boot_app0.bin" 0x10000 "%~dp0VANTERION_OS.bin"
+py -3 -m esptool --chip esp32 --port "%PORT%" --baud 460800 write_flash -z --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 "%~dp0bootloader.bin" 0x8000 "%~dp0partitions.bin" 0xe000 "%~dp0boot_app0.bin" 0x10000 "%~dp0VANTERION_OS.bin"
 if errorlevel 1 (echo Flash failed.& pause & exit /b 1)
 echo.
 echo ESP32 firmware installed. Preparing microSD...

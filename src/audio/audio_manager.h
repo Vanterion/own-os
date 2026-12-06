@@ -25,6 +25,7 @@ class AudioManager {
   bool setVolume(uint8_t percent);
   bool setEnabled(bool enabled);
   bool startHttpMp3(const String& url);
+  bool replayLastStream();
   void stopPlayback();
 
   bool writePcm16(const int16_t* samples, size_t sampleCount);
@@ -40,4 +41,5 @@ class AudioManager {
   bool ready_ = false;
   String playerState_ = "IDLE";
   String playerError_;
+  String lastUrl_;
 };

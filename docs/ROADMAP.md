@@ -3,74 +3,54 @@
 Items are marked complete when implemented in source; hardware verification is tracked separately.
 
 ## Phase 0 — Repository foundation
-- [x] Establish repository identity and VANTERION OS name
-- [x] Add project documentation
-- [x] Add MIT License
+- [x] Repository identity, documentation and MIT License
 
 ## Phase 1 — Hardware profile
-- [x] Record user-identified ESP32-2432S028 board family
-- [x] Record ILI9341 controller from the user's product listing
-- [x] Add common onboard TFT pin profile
-- [ ] Verify exact PCB/display revision on the physical board
-- [ ] Verify touch controller and calibration
+- [x] Record ESP32-2432S028 board family and ILI9341 display profile
+- [x] Add onboard TFT and common touch/SD pin profiles
+- [ ] Verify exact PCB/display/touch revision on the physical board
+- [ ] Verify touch IRQ electrical behavior and coordinate orientation
 - [ ] Confirm flash and PSRAM capacity
 
 ## Phase 2 — System core
-- [x] Boot manager and lifecycle states
-- [x] Error reporting and runtime diagnostics
-- [x] Preferences storage
-- [x] Fixed-size event queue
-- [ ] Compile against ESP32 Arduino core
+- [x] Boot manager, lifecycle states, diagnostics and event queue
+- [x] Persistent Preferences storage
 - [ ] Test persistent storage on board
 
 ## Phase 3 — Display and hardware
-- [x] Hardware-independent display interface
-- [x] Display manager
-- [x] Concrete ILI9341 driver for onboard TFT
-- [x] Built-in backlight control
-- [ ] Compile and verify display output over USB flash
-- [x] XPT2046 touch driver and input abstraction (initial calibration)
-- [ ] Verify touch coordinates and calibration on board
-- [ ] TF card storage driver
+- [x] Display abstraction, manager and ILI9341 driver
+- [x] XPT2046 touch input driver with configurable calibration
+- [x] Existing microSD media storage and streaming service
+- [ ] Verify display, touch calibration and microSD on board
 
-## Phase 4 — User interface
-- [x] Screen lifecycle and ScreenManager
-- [x] Boot screen
-- [x] Static Home screen
-- [x] Boot-to-Home transition
-- [ ] Touch navigation and tap handling
-- [ ] Interactive Applications and Settings pages
+## Phase 4 — User interface and applications
+- [x] Screen lifecycle and touch dispatch
+- [x] Boot-to-Home transition and touch app launcher
+- [x] ApplicationManager registration and navigation
+- [x] Calculator app
+- [x] Settings app: persistent audio mute and volume
+- [x] File Manager: read-only first-five media listing
+- [x] Four-point touch calibration wizard and persistent min/max values
+- [ ] Add axis swap/inversion auto-detection and touch gesture support
+- [ ] File preview, select, rename and delete UI
+- [ ] Clock, timer and notes apps
 
 ## Phase 5 — Connectivity and device management
-- [x] Local Wi-Fi setup access point and password-protected web portal (source implemented)
-- [x] Device status endpoint
-- [x] Add AudioManager using onboard I2S DAC2 / GPIO26
-- [x] Add PCM16 software volume scaling and mute
-- [x] Persist audio volume (0–100%) and enabled state
-- [x] Add web portal volume slider and mute control
-- [x] Add a short, user-triggered speaker test tone
-- [x] Authenticated `.bin` firmware upload endpoint using ESP32 Update API
-- [ ] Confirm OTA partition table and test firmware update on hardware
-- [ ] Add a media/audio source that feeds PCM16 samples to AudioManager
-- [ ] Verify output, mute and volume levels on the physical 3 W speaker
-- [ ] Add Wi-Fi client/network configuration
+- [x] Local Wi-Fi setup portal and device status endpoint
+- [x] AudioManager, mute, volume and test tone
+- [x] Authenticated firmware upload endpoint
+- [ ] Verify Wi-Fi client and OTA update on hardware
+- [ ] Add media decoder/audio source
+- [ ] Verify speaker output and microSD streaming on hardware
 
 ## Phase 6 — GitHub firmware updates
-- [x] Add GitHub Actions firmware build on source commits to `main`
-- [x] Publish successful firmware builds as GitHub Releases with binary and manifest
-- [ ] Verify first automated build and release assets
-- [ ] Add internet Wi-Fi client configuration to the ESP32
+- [x] GitHub Actions firmware build and release workflow
+- [ ] Verify current pull-request build and release assets
 - [ ] Add GitHub Release version checker and update notification
-- [ ] Add user-confirmed OTA download/install with rollback-safe partition checks
-
-## Phase 7 — Applications
-- [ ] App lifecycle manager
-- [ ] Calculator
-- [ ] Clock and timer
-- [ ] Notes
+- [ ] Add user-confirmed OTA install and rollback-safe checks
 
 ## Quality gates
-- Compile using the selected ESP32 board profile and documented library versions.
-- Verify display/touch behavior on physical hardware.
-- Measure free heap during UI use.
-- Clearly label untested features.
+- Compile using the selected ESP32 board profile and documented libraries.
+- Verify display/touch behavior on the exact physical board.
+- Measure free heap while switching apps and browsing media.
+- Keep source implementation and physical verification statuses separate.

@@ -19,8 +19,9 @@
 - `TouchDriver`: hardware-independent touch input interface.
 - `XPT2046Driver`: onboard touch controller driver using software SPI so VSPI remains available for the microSD slot; reports screen coordinates to the main loop.
 - `Screen`: UI lifecycle (`onEnter`, `onUpdate`, `onDraw`, `onExit`).
-- `ScreenManager`: switches screens and forwards update/render calls; screen objects remain owned by the application.
-- `BootScreen` and `HomeScreen`: startup and static home renderers.
+- `ScreenManager`: switches screens, forwards update/render calls, and dispatches touch events; screen objects remain owned by the application.
+- `XPT2046Driver`: reads and averages touch samples from the common CYD touch controller using software SPI. Coordinates use approximate calibration and require physical validation.
+- `BootScreen`, `HomeScreen`, and `CalculatorScreen`: startup, touch-launchable home app grid, and a basic arithmetic calculator with decimal, percent, clear, delete, and divide-by-zero handling.
 - `WebConfigService`: authenticated AP+STA setup portal, iPhone hotspot provisioning, device/audio status, firmware update, and streamed local media upload, paginated list, HTTP Range download, and delete routes.
 - `SDMediaStorage`: onboard microSD mount/retry, safe media paths, chunked file writes, storage status, paginated listing, streamed reads, and deletion.
 

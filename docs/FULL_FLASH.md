@@ -22,7 +22,7 @@ This package targets the classic ESP32 / ESP32-WROOM-32 with 4 MB flash. Confirm
 8. The selected removable volume is formatted as FAT32 with label \`VANTERION\`. Its existing partition layout is kept. The installer creates:
    - \`VANTERION\MEDIA\IMAGES\`
    - \`VANTERION\MEDIA\VIDEOS\`
-9. Wait for the installer to report SUCCESS. Open Serial Monitor at 115200 baud.
+11. Wait for the installer to report SUCCESS. Open Serial Monitor at 115200 baud.
 
 ## Data-loss warning
 Formatting erases all files on the selected microSD volume. The installer only offers Windows volumes detected as removable and checks for a size consistent with a 32 GB card. It does not repartition or securely wipe the physical card. Do not select a USB drive or another removable device.

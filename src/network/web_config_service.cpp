@@ -109,6 +109,14 @@ async function refresh(){
    :(s.detail||'Checking microSD…')+' · Automatic retry every 5 seconds.';
  }catch(e){document.querySelector('#status').textContent='Unable to read device status.'}
 }
+
+async function refreshPlayerStatus(){
+ try{
+  const r=await fetch('/api/player/status');if(!r.ok)return;
+  const d=await r.json();
+  document.querySelector('#playerStatus').textContent='Player: '+d.state;
+ }catch(e){}
+}
 document.querySelector('#audio').onclick=async()=>{const r=await fetch('/api/audio?enabled='+(audioEnabled?'0':'1'),{method:'POST'});if(r.ok)refresh();};
 document.querySelector('#testSound').onclick=async()=>{const b=document.querySelector('#testSound');b.textContent='Playing…';const r=await fetch('/api/audio/test',{method:'POST'});b.textContent=r.ok?'Play test sound':await r.text();};
 document.querySelector('#playerForm').onsubmit=async e=>{
@@ -180,7 +188,7 @@ document.querySelector('#firmwareUpload').onsubmit=async e=>{
  catch(err){b.textContent='Connection lost. The device may be restarting.'}
 };
 document.querySelector('#cancelUpload').onclick=()=>{if(window.activeUpload)window.activeUpload.abort();};
-refresh();refreshFiles(true);setInterval(refresh,5000);
+refresh();refreshFiles(true);refreshPlayerStatus();setInterval(refresh,5000);setInterval(refreshPlayerStatus,3000);
 </script>
 </body></html>
 )HTML";
@@ -391,9 +399,9 @@ void WebConfigService::handlePlayerStop() {
 
 void WebConfigService::handlePlayerStatus() {
   if (!authenticate()) return;
-  const String json = String("{\\"playing\\":") +
+  const String json = String("{\"playing\":") +
       (audio_.isPlaying() ? "true" : "false") +
-      ",\\"state\\":\\"" + audio_.playerState() + "\\"}";
+      ",\"state\":\"" + audio_.playerState() + "\"}";
   server_.send(200, "application/json", json);
 }
 

@@ -41,6 +41,9 @@ class WebConfigService {
   void handleStatus();
   void handleAudioSetting();
   void handleAudioTest();
+  void handlePlayerPlay();
+  void handlePlayerStop();
+  void handlePlayerStatus();
   void handleNetworkSetting();
   void handleMediaStatus();
   void handleMediaList();

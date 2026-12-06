@@ -1,23 +1,12 @@
 #pragma once
-
 #include <Arduino.h>
 #include "touch_driver.h"
-
-// XPT2046 software-SPI driver; leaves hardware VSPI available for microSD.
-class XPT2046Driver : public TouchDriver {
+class XPT2046Driver:public TouchDriver{
  public:
-  XPT2046Driver();
-  bool begin(uint16_t screenWidth, uint16_t screenHeight) override;
-  TouchPoint read() override;
+  XPT2046Driver();bool begin(uint16_t,uint16_t)override;TouchPoint read()override;
+  void setCalibration(uint16_t,uint16_t,uint16_t,uint16_t);
  private:
-  static constexpr int8_t kTouchSck = 25, kTouchMiso = 39, kTouchMosi = 32;
-  static constexpr int8_t kTouchCs = 33, kTouchIrq = 36;
-  // Approximate calibration for the common CYD revision; tune on-device if needed.
-  static constexpr uint16_t kRawMinX = 250, kRawMaxX = 3850;
-  static constexpr uint16_t kRawMinY = 250, kRawMaxY = 3850;
-  uint16_t screenWidth_ = 320, screenHeight_ = 240;
-  bool ready_ = false;
-  uint16_t readRaw(uint8_t command);
-  uint16_t clampMap(uint16_t value, uint16_t inMin, uint16_t inMax,
-                    uint16_t outMax, bool invert) const;
+  static constexpr int8_t kSck=25,kMiso=39,kMosi=32,kCs=33,kIrq=36;
+  uint16_t width_=320,height_=240,minX_=250,maxX_=3850,minY_=250,maxY_=3850;bool ready_=false;
+  uint16_t readRaw(uint8_t);uint16_t mapRaw(uint16_t,uint16_t,uint16_t,uint16_t,bool)const;
 };

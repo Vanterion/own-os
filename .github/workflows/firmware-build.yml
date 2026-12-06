@@ -62,7 +62,25 @@ jobs:
           cp tools/flash_full.bat tools/prepare_sd.ps1 partitions/vanterion_4mb_ota.csv release/
           cp docs/FULL_FLASH.md release/FLASH_INSTRUCTIONS.txt
           python3 - <<'PY'
-          import hashlib, json, os
+          import csv, hashlib, json, os
+          # Validate the declared 4 MB layout before creating a destructive installer.
+          with open("partitions/vanterion_4mb_ota.csv", newline="") as f:
+              rows = [r for r in csv.reader(line for line in f if not line.lstrip().startswith("#")) if r]
+          layout = {r[0].strip(): (int(r[3].strip(), 0), int(r[4].strip(), 0)) for r in rows}
+          expected = {
+              "nvs": (0x9000, 0x5000),
+              "otadata": (0xE000, 0x2000),
+              "app0": (0x10000, 0x180000),
+              "app1": (0x190000, 0x180000),
+              "spiffs": (0x310000, 0x0F0000),
+          }
+          if layout != expected:
+              raise SystemExit(f"Unexpected partition layout: {layout!r}")
+          if max(offset + size for offset, size in layout.values()) > 0x400000:
+              raise SystemExit("Partition layout exceeds 4 MB flash.")
+          firmware_size = os.path.getsize("release/VANTERION_OS.bin")
+          if firmware_size <= 0 or firmware_size > layout["app0"][1]:
+              raise SystemExit(f"Firmware size {firmware_size} does not fit OTA app slot.")
           names = ["bootloader.bin", "partitions.bin", "boot_app0.bin", "VANTERION_OS.bin"]
           files = {}
           for name in names:
@@ -86,7 +104,7 @@ jobs:
           }
           with open("release/manifest.json", "w") as f:
               json.dump(manifest, f, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
           (cd release && zip -9 VANTERION_OS_FullFlash.zip bootloader.bin partitions.bin boot_app0.bin VANTERION_OS.bin flash_full.bat prepare_sd.ps1 vanterion_4mb_ota.csv FLASH_INSTRUCTIONS.txt manifest.json)
           unzip -t release/VANTERION_OS_FullFlash.zip
